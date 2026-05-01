@@ -1,0 +1,12 @@
+{
+  "appId": "com.aiplayground.app",
+  "appName": "AI Playground",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "preferredContentMode": "mobile"
+  }
+}

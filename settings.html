@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Playground — Settings</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif;
+      color: #0f172a;
+      background: linear-gradient(135deg, #f8fbff, #dbeafe);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .card {
+      width: min(560px, 100%);
+      border-radius: 16px;
+      background: rgba(255,255,255,.92);
+      border: 1px solid rgba(148,163,184,.25);
+      box-shadow: 0 18px 50px rgba(15,23,42,.12);
+      padding: 18px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 1.2rem;
+    }
+    p {
+      margin: 0 0 14px;
+      color: #475569;
+      font-size: .92rem;
+      line-height: 1.4;
+    }
+    label {
+      display: block;
+      font-size: .86rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    input, select {
+      width: 100%;
+      border: 1px solid rgba(15,23,42,.2);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: .9rem;
+    }
+    .actions {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #saveBtn {
+      background: #2563eb;
+      color: #fff;
+    }
+    #reloadBtn {
+      background: rgba(15,23,42,.08);
+      color: #0f172a;
+    }
+    .status {
+      margin-top: 10px;
+      min-height: 20px;
+      font-size: .88rem;
+      color: #475569;
+    }
+    .status.ok { color: #166534; }
+    .status.error { color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Settings</h1>
+    <p>API keys, story server URL, learner age, and AI options are stored in <code>data/settings.sqlite</code>. The main stage reads the story URL from browser storage after you save here (refresh the stage tab if it was already open).</p>
+    <label for="openaiApiKey">OpenAI API key</label>
+    <p style="font-size: .82rem; margin-top: 0;">Used for the <strong>OpenAI</strong> LLM provider, OpenAI TTS, cloud Whisper (speech-to-text), and image generation. Not required if you use OpenRouter for chat and Kokoro for speech—except Whisper and images still need OpenAI when you are in <strong>Cloud</strong> mode.</p>
+    <input id="openaiApiKey" type="password" autocomplete="off" placeholder="sk-..." />
+    <div class="actions">
+      <button id="reloadBtn" type="button">Refresh</button>
+      <button id="saveBtn" type="button">Save OpenAI key</button>
+    </div>
+
+    <h2 style="margin: 20px 0 8px; font-size: 1.05rem;">Cloud LLM &amp; speech</h2>
+    <p style="font-size: .82rem; margin-top: 0;">Choose <strong>OpenRouter</strong> to run chat/story/tutor text through <a href="https://openrouter.ai/" rel="noopener">OpenRouter</a> (any model they support). <strong>Kokoro</strong> runs text-to-speech on the same machine as the story server (no OpenAI TTS charges). Available on all accounts.</p>
+    <label for="llmProviderSelect">Chat / story LLM provider (cloud mode)</label>
+    <select id="llmProviderSelect" aria-label="LLM provider">
+      <option value="openai">OpenAI</option>
+      <option value="openrouter">OpenRouter</option>
+    </select>
+    <label for="openrouterApiKey" style="margin-top: 12px;">OpenRouter API key</label>
+    <input id="openrouterApiKey" type="password" autocomplete="off" placeholder="sk-or-..." />
+    <div class="actions">
+      <button id="saveOpenrouterBtn" type="button">Save OpenRouter key</button>
+    </div>
+    <label for="openrouterModelInput" style="margin-top: 12px;">OpenRouter model id</label>
+    <p style="font-size: .82rem; margin-top: 0;">Example: <code>openai/gpt-4o-mini</code>, <code>meta-llama/llama-3.1-8b-instruct</code>, or another model from OpenRouter.</p>
+    <input id="openrouterModelInput" type="text" autocomplete="off" placeholder="openai/gpt-4o-mini" />
+    <label for="cloudTtsSelect" style="margin-top: 12px;">Cloud mode text-to-speech</label>
+    <select id="cloudTtsSelect" aria-label="Cloud TTS">
+      <option value="openai">OpenAI TTS (needs OpenAI key)</option>
+      <option value="kokoro">Kokoro (local on story server)</option>
+    </select>
+    <div class="actions">
+      <button id="saveCloudAiBtn" type="button">Save LLM &amp; TTS preferences</button>
+    </div>
+    <label for="storyApiBase" style="margin-top: 16px;">Story API base URL</label>
+    <p style="font-size: .82rem; margin-top: 4px;">Origin of the story server only (e.g. <code>http://127.0.0.1:3847</code>) — no <code>/api/...</code> path.</p>
+    <input id="storyApiBase" type="url" autocomplete="off" placeholder="http://127.0.0.1:3847" />
+    <div class="actions">
+      <button id="saveStoryBtn" type="button">Save story URL</button>
+    </div>
+
+    <h2 style="margin: 20px 0 8px; font-size: 1.05rem;">Learner age</h2>
+    <p style="font-size: .82rem; margin-top: 0;">Characters, story beats, chat, proactive nudges, “Feeling lucky,” and voice tutor replies are phrased for this age (vocabulary and depth). Use 3–100. If nothing is saved yet, the server defaults to <strong>10</strong> until you save.</p>
+    <label for="studentAgeInput">Age (years)</label>
+    <input id="studentAgeInput" type="number" inputmode="numeric" min="3" max="100" step="1" value="10" />
+    <div class="actions">
+      <button id="saveAgeBtn" type="button">Save learner age</button>
+    </div>
+
+    <h2 style="margin: 20px 0 8px; font-size: 1.05rem;">Offline AI (Whisper + Kokoro + local LLM)</h2>
+    <p style="font-size: .82rem; margin-top: 0;"><strong>Default is On</strong> (offline). Switch to <strong>Off</strong> to use cloud APIs when you have keys configured. When <strong>Offline AI</strong> is <strong>On</strong>, story/chat/tutor/TTS use local models: Whisper tiny, Kokoro, and either <a href="https://ollama.com/" rel="noopener">Ollama</a> or an embedded <strong>.gguf</strong>. Optional env <code>OFFLINE_AI=on</code> forces offline and disables this control until unset.</p>
+    <label for="offlineAiSelect">Offline AI</label>
+    <select id="offlineAiSelect" aria-label="Offline AI on or off">
+      <option value="off">Off — cloud APIs (OpenAI / OpenRouter) when configured</option>
+      <option value="on">On — Whisper + Kokoro + local LLM on this machine</option>
+    </select>
+    <label for="localLlmBackendSelect" style="margin-top: 12px;">Offline text LLM backend</label>
+    <select id="localLlmBackendSelect" aria-label="Offline LLM backend">
+      <option value="ollama">Ollama (HTTP API)</option>
+      <option value="embedded">Embedded GGUF (node-llama-cpp, data/models)</option>
+    </select>
+    <div id="ollamaOptions">
+    <label for="localLlmBase" style="margin-top: 12px;">Ollama URL (host only)</label>
+    <input id="localLlmBase" type="url" autocomplete="off" placeholder="http://127.0.0.1:11434" />
+    <label for="ollamaModelPreset" style="margin-top: 12px;">Ollama model</label>
+    <p style="font-size: .82rem; margin-top: 0;">Choose a common tag or pick <strong>Custom</strong> and enter the exact name from <code>ollama list</code> / <code>ollama pull</code>. Saving the model does not require a subscription.</p>
+    <select id="ollamaModelPreset" aria-label="Ollama model preset">
+      <optgroup label="Popular tags">
+        <option value="gemma2:2b">gemma2:2b</option>
+        <option value="gemma2:9b">gemma2:9b</option>
+        <option value="gemma3:4b">gemma3:4b</option>
+        <option value="llama3.2:3b">llama3.2:3b</option>
+        <option value="llama3.1:8b">llama3.1:8b</option>
+        <option value="phi3:mini">phi3:mini</option>
+        <option value="qwen2.5:7b">qwen2.5:7b</option>
+        <option value="mistral:7b">mistral:7b</option>
+      </optgroup>
+      <option value="__custom__">Custom…</option>
+    </select>
+    <label for="localLlmModel" style="margin-top: 10px;">Model name (custom or override)</label>
+    <input id="localLlmModel" type="text" autocomplete="off" placeholder="gemma2:2b" />
+    <div class="actions">
+      <button id="saveOllamaModelBtn" type="button">Save Ollama model</button>
+    </div>
+    </div>
+    <div id="embeddedOptions" style="display: none; margin-top: 12px;">
+    <label for="localLlmActiveSourceSelect">Which GGUF weights to use</label>
+    <p style="font-size: .82rem; margin-top: 0;"><strong>Bundled</strong> = <code>data/models/bundled.gguf</code> (ship with installer for offline). <strong>Downloaded upgrade</strong> = <code>data/models/upgrade.gguf</code> after you run Download. <strong>Custom</strong> = full path to any .gguf on disk.</p>
+    <select id="localLlmActiveSourceSelect" aria-label="GGUF source">
+      <option value="bundled">Bundled (bundled.gguf)</option>
+      <option value="downloaded">Downloaded upgrade (upgrade.gguf)</option>
+      <option value="custom">Custom file path</option>
+    </select>
+    <label for="localLlmCustomGgufPath" style="margin-top: 10px;">Custom .gguf path (when Custom is selected)</label>
+    <input id="localLlmCustomGgufPath" type="text" autocomplete="off" placeholder="C:\path\to\model.gguf" />
+    <label for="localLlmDownloadUrlInput" style="margin-top: 10px;">Optional: download URL override</label>
+    <p style="font-size: .82rem; margin-top: 0;">Leave empty to use the server env <code>LOCAL_LLM_UPGRADE_URL</code>. HTTPS link to a single .gguf file.</p>
+    <input id="localLlmDownloadUrlInput" type="url" autocomplete="off" placeholder="https://…/model.gguf" />
+    <div class="actions" style="margin-top: 10px;">
+      <button id="downloadUpgradeGgufBtn" type="button">Download upgrade model</button>
+    </div>
+    <pre id="localLlmStatusPre" style="font-size: .78rem; margin-top: 10px; padding: 10px; background: rgba(15,23,42,.06); border-radius: 10px; white-space: pre-wrap; word-break: break-all;">Local GGUF status: (refresh to load)</pre>
+    </div>
+    <div class="actions" style="margin-top: 4px;">
+      <button id="saveOfflineBtn" type="button">Save offline settings</button>
+    </div>
+
+    <div id="status" class="status" aria-live="polite"></div>
+  </main>
+  <script type="module" src="auth-gate.js"></script>
+  <script>
+    const apiRoot = "http://127.0.0.1:3847";
+    const STORY_API_LS = "toonStoryApiBase";
+    const statusEl = document.getElementById("status");
+    const keyInput = document.getElementById("openaiApiKey");
+    const storyApiInput = document.getElementById("storyApiBase");
+    const saveBtn = document.getElementById("saveBtn");
+    const saveStoryBtn = document.getElementById("saveStoryBtn");
+    const saveOfflineBtn = document.getElementById("saveOfflineBtn");
+    const reloadBtn = document.getElementById("reloadBtn");
+    const offlineAiSelect = document.getElementById("offlineAiSelect");
+    const localLlmBackendSelect = document.getElementById("localLlmBackendSelect");
+    const ollamaOptions = document.getElementById("ollamaOptions");
+    const embeddedOptions = document.getElementById("embeddedOptions");
+    const localLlmActiveSourceSelect = document.getElementById("localLlmActiveSourceSelect");
+    const localLlmCustomGgufPath = document.getElementById("localLlmCustomGgufPath");
+    const localLlmDownloadUrlInput = document.getElementById("localLlmDownloadUrlInput");
+    const downloadUpgradeGgufBtn = document.getElementById("downloadUpgradeGgufBtn");
+    const localLlmStatusPre = document.getElementById("localLlmStatusPre");
+    const localLlmBase = document.getElementById("localLlmBase");
+    const localLlmModel = document.getElementById("localLlmModel");
+    const ollamaModelPreset = document.getElementById("ollamaModelPreset");
+    const saveOllamaModelBtn = document.getElementById("saveOllamaModelBtn");
+    const studentAgeInput = document.getElementById("studentAgeInput");
+    const saveAgeBtn = document.getElementById("saveAgeBtn");
+    const llmProviderSelect = document.getElementById("llmProviderSelect");
+    const openrouterApiKeyInput = document.getElementById("openrouterApiKey");
+    const openrouterModelInput = document.getElementById("openrouterModelInput");
+    const cloudTtsSelect = document.getElementById("cloudTtsSelect");
+    const saveOpenrouterBtn = document.getElementById("saveOpenrouterBtn");
+    const saveCloudAiBtn = document.getElementById("saveCloudAiBtn");
+    let proAccessActive = false;
+
+    function setStatus(text, type = "") {
+      statusEl.textContent = text;
+      statusEl.className = `status ${type}`.trim();
+    }
+
+    function normalizeStoryRoot(raw) {
+      let s = String(raw || "").trim();
+      if (!s) return "http://localhost:3847";
+      if (!/^https?:\/\//i.test(s)) s = `http://${s}`;
+      try {
+        const u = new URL(s);
+        const path = (u.pathname || "/").replace(/\/+$/, "") || "";
+        return `${u.protocol}//${u.host}${path}`;
+      } catch {
+        return "http://localhost:3847";
+      }
+    }
+
+    async function getFirebaseAuthToken() {
+      try {
+        if (typeof window.getFirebaseIdToken === "function") {
+          return String((await window.getFirebaseIdToken()) || "");
+        }
+      } catch (_) {}
+      return "";
+    }
+
+    async function authFetch(url, options = {}) {
+      const token = await getFirebaseAuthToken();
+      const headers = new Headers(options.headers || {});
+      if (token) headers.set("Authorization", `Bearer ${token}`);
+      return fetch(url, { ...options, headers });
+    }
+
+    function applyProLocks(active) {
+      proAccessActive = Boolean(active);
+      // Offline AI On/Off + Save offline settings: available to all (switch cloud vs local).
+      if (localLlmBase) localLlmBase.disabled = !proAccessActive;
+      if (localLlmBackendSelect) localLlmBackendSelect.disabled = !proAccessActive;
+      if (localLlmActiveSourceSelect) localLlmActiveSourceSelect.disabled = !proAccessActive;
+      if (localLlmCustomGgufPath) localLlmCustomGgufPath.disabled = !proAccessActive;
+      if (localLlmDownloadUrlInput) localLlmDownloadUrlInput.disabled = !proAccessActive;
+      if (downloadUpgradeGgufBtn) downloadUpgradeGgufBtn.disabled = !proAccessActive;
+      if (ollamaModelPreset) ollamaModelPreset.disabled = !proAccessActive;
+      if (saveOllamaModelBtn) saveOllamaModelBtn.disabled = !proAccessActive;
+    }
+
+    function syncOfflineBackendUi() {
+      if (!localLlmBackendSelect || !ollamaOptions || !embeddedOptions) return;
+      const emb = localLlmBackendSelect.value === "embedded";
+      ollamaOptions.style.display = emb ? "none" : "block";
+      embeddedOptions.style.display = emb ? "block" : "none";
+    }
+
+    function formatBytes(n) {
+      if (n == null || !Number.isFinite(Number(n))) return "?";
+      const x = Number(n);
+      if (x < 1024) return `${x} B`;
+      if (x < 1024 * 1024) return `${(x / 1024).toFixed(1)} KB`;
+      if (x < 1024 * 1024 * 1024) return `${(x / (1024 * 1024)).toFixed(1)} MB`;
+      return `${(x / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+    }
+
+    async function refreshLocalLlmStatus() {
+      if (!localLlmStatusPre) return;
+      try {
+        const r = await authFetch(`${apiRoot}/api/local-llm/status`);
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+        const lines = [
+          `Backend (saved): ${d.backend}`,
+          `Active source: ${d.activeSource}`,
+          d.customGgufPath ? `Custom path: ${d.customGgufPath}` : "",
+          `Bundled: ${d.bundledExists ? "yes (" + formatBytes(d.bundledBytes) + ")" : "no"} → ${d.bundledPath}`,
+          `Upgrade: ${d.upgradeExists ? "yes (" + formatBytes(d.upgradeBytes) + ")" : "no"} → ${d.upgradePath}`,
+          d.resolvedPath ? `Resolved GGUF: ${d.resolvedPath}` : "",
+          d.resolveError ? `Resolve error: ${d.resolveError}` : "",
+          `LOCAL_LLM_UPGRADE_URL set on server: ${d.upgradeUrlConfigured ? "yes" : "no"}`
+        ].filter(Boolean);
+        localLlmStatusPre.textContent = lines.join("\n");
+      } catch (e) {
+        localLlmStatusPre.textContent = `Could not load status: ${e.message}`;
+      }
+    }
+
+    function syncOllamaPresetSelect() {
+      if (!ollamaModelPreset || !localLlmModel) return;
+      const m = String(localLlmModel.value || "").trim();
+      const opts = Array.from(ollamaModelPreset.options).filter(
+        o => o.value && o.value !== "__custom__"
+      );
+      const hit = opts.some(o => o.value === m);
+      ollamaModelPreset.value = hit ? m : "__custom__";
+    }
+
+    async function loadEntitlement() {
+      try {
+        const r = await authFetch(`${apiRoot}/api/entitlements/me`);
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+        applyProLocks(Boolean(data.active));
+      } catch {
+        applyProLocks(false);
+      }
+    }
+
+    async function loadState() {
+      setStatus("Checking server...");
+      try {
+        const [rKey, rStory, rLocal, rAge, rCloudAi, rOrKey, rOllamaModel] = await Promise.all([
+          authFetch(`${apiRoot}/api/settings/openai-key`),
+          authFetch(`${apiRoot}/api/settings/story-api-base`),
+          authFetch(`${apiRoot}/api/settings/local-ai`),
+          authFetch(`${apiRoot}/api/settings/student-age`),
+          authFetch(`${apiRoot}/api/settings/cloud-ai`),
+          authFetch(`${apiRoot}/api/settings/openrouter-key`),
+          authFetch(`${apiRoot}/api/settings/ollama-model`)
+        ]);
+        const keyData = await rKey.json();
+        if (!rKey.ok) throw new Error(keyData.error || `HTTP ${rKey.status}`);
+        let storyUrl = "";
+        if (rStory.ok) {
+          const storyData = await rStory.json();
+          storyUrl = String(storyData.storyApiBase || "").trim();
+        }
+        if (!storyUrl) {
+          try {
+            storyUrl = localStorage.getItem(STORY_API_LS) || "";
+          } catch (_) {
+            storyUrl = "";
+          }
+        }
+        storyUrl = normalizeStoryRoot(storyUrl || "http://127.0.0.1:3847");
+        if (storyApiInput) storyApiInput.value = storyUrl;
+        let localData = null;
+        if (rLocal.ok) {
+          localData = await rLocal.json();
+          if (offlineAiSelect) {
+            const on =
+              Boolean(localData.offlineAiEnforcedByEnv) || localData.aiMode === "local";
+            offlineAiSelect.value = on ? "on" : "off";
+          }
+          if (localLlmBase) localLlmBase.value = localData.localLlmBase || "http://127.0.0.1:11434";
+          if (localLlmBackendSelect) {
+            localLlmBackendSelect.value =
+              localData.localLlmBackend === "embedded" ? "embedded" : "ollama";
+          }
+          if (localLlmActiveSourceSelect) {
+            const s = localData.localLlmActiveSource || "bundled";
+            localLlmActiveSourceSelect.value = ["bundled", "downloaded", "custom"].includes(s)
+              ? s
+              : "bundled";
+          }
+          if (localLlmCustomGgufPath) {
+            localLlmCustomGgufPath.value = localData.localLlmCustomGgufPath || "";
+          }
+          syncOfflineBackendUi();
+        } else if (offlineAiSelect) {
+          offlineAiSelect.value = "on";
+        }
+        if (localLlmModel) {
+          let model = "gemma2:2b";
+          if (rLocal.ok && localData?.localLlmModel) model = localData.localLlmModel;
+          else if (rOllamaModel.ok) {
+            const om = await rOllamaModel.json();
+            model = om.localLlmModel || model;
+          }
+          localLlmModel.value = model;
+          syncOllamaPresetSelect();
+        }
+        if (rAge.ok && studentAgeInput) {
+          const ageData = await rAge.json();
+          const a = Number(ageData.studentAge);
+          studentAgeInput.value = Number.isFinite(a) ? String(Math.round(a)) : "10";
+        }
+        if (rCloudAi.ok) {
+          const cloud = await rCloudAi.json();
+          if (llmProviderSelect) {
+            llmProviderSelect.value = cloud.llmProvider === "openrouter" ? "openrouter" : "openai";
+          }
+          if (openrouterModelInput) {
+            openrouterModelInput.value = cloud.openrouterModel || "openai/gpt-4o-mini";
+          }
+          if (cloudTtsSelect) {
+            cloudTtsSelect.value = cloud.cloudTtsBackend === "kokoro" ? "kokoro" : "openai";
+          }
+        }
+        let orKeyData = { hasKey: false };
+        if (rOrKey.ok) {
+          orKeyData = await rOrKey.json();
+        }
+        await refreshLocalLlmStatus();
+
+        if (offlineAiSelect && localData) {
+          offlineAiSelect.disabled = Boolean(localData.offlineAiEnforcedByEnv);
+          offlineAiSelect.title = localData.offlineAiEnforcedByEnv
+            ? "OFFLINE_AI or offline_ai in server .env forces offline mode. Remove or set to off to use this control."
+            : "";
+        }
+
+        const localHint = localData?.offlineAiEnforcedByEnv ? " Env forces offline mode." : "";
+        const openaiHint = keyData.hasKey
+          ? "OpenAI key on file."
+          : "No OpenAI key saved.";
+        const orHint = orKeyData.hasKey ? " OpenRouter key on file." : " No OpenRouter key saved.";
+        setStatus(`${openaiHint}${orHint}${localHint}`, keyData.hasKey || orKeyData.hasKey ? "ok" : "");
+      } catch (error) {
+        setStatus(`Could not reach settings API: ${error.message}`, "error");
+      }
+    }
+
+    async function saveKey() {
+      const openaiApiKey = String(keyInput.value || "").trim();
+      if (!openaiApiKey) {
+        setStatus("Enter an OpenAI key first.", "error");
+        return;
+      }
+      saveBtn.disabled = true;
+      setStatus("Saving...");
+      try {
+        const r = await authFetch(`${apiRoot}/api/settings/openai-key`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ openaiApiKey })
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+        keyInput.value = "";
+        setStatus("OpenAI key saved.", "ok");
+      } catch (error) {
+        setStatus(`Save failed: ${error.message}`, "error");
+      } finally {
+        saveBtn.disabled = false;
+      }
+    }
+
+    async function saveOpenrouterKey() {
+      const openrouterApiKey = String(openrouterApiKeyInput?.value || "").trim();
+      if (!openrouterApiKey) {
+        setStatus("Enter an OpenRouter key first.", "error");
+        return;
+      }
+      saveOpenrouterBtn.disabled = true;
+      setStatus("Saving OpenRouter key...");
+      try {
+        const r = await authFetch(`${apiRoot}/api/settings/openrouter-key`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ openrouterApiKey })
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+        openrouterApiKeyInput.value = "";
+        setStatus("OpenRouter key saved.", "ok");
+      } catch (error) {
+        setStatus(`OpenRouter save failed: ${error.message}`, "error");
+      } finally {
+        saveOpenrouterBtn.disabled = false;
+      }
+    }
+
+    async function saveCloudAiPreferences() {
+      saveCloudAiBtn.disabled = true;
+      setStatus("Saving LLM & TTS preferences...");
+      try {
+        const r = await authFetch(`${apiRoot}/api/settings/cloud-ai`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            llmProvider: llmProviderSelect?.value || "openai",
+            openrouterModel: openrouterModelInput?.value || "openai/gpt-4o-mini",
+            cloudTtsBackend: cloudTtsSelect?.value || "openai"
+          })
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+        if (llmProviderSelect) llmProviderSelect.value = data.llmProvider === "openrouter" ? "openrouter" : "openai";
+        if (openrouterModelInput) openrouterModelInput.value = data.openrouterModel || "";
+        if (cloudTtsSelect) cloudTtsSelect.value = data.cloudTtsBackend === "kokoro" ? "kokoro" : "openai";
+        setStatus("LLM provider, OpenRouter model, and cloud TTS preference saved.", "ok");
+      } catch (error) {
+        setStatus(`Save failed: ${error.message}`, "error");
+      } finally {
+        saveCloudAiBtn.disabled = false;
+      }
+    }
+
+    async function saveStoryUrl() {
+      const storyApiBase = normalizeStoryRoot(storyApiInput?.value || "");
+      saveStoryBtn.disabled = true;
+      setStatus("Saving story URL...");
+      try {
+        const r = await authFetch(`${apiRoot}/api/settings/story-api-base`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ storyApiBase })
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+        const saved = normalizeStoryRoot(data.storyApiBase || storyApiBase);
+        if (storyApiInput) storyApiInput.value = saved;
+        try {
+          localStorage.setItem(STORY_API_LS, saved);
+        } catch (_) {}
+        setStatus("Story API URL saved. Reload the main stage tab to pick it up.", "ok");
+      } catch (error) {
+        setStatus(`Save story URL failed: ${error.message}`, "error");
+      } finally {
+        saveStoryBtn.disabled = false;
+      }
+    }
+
+    async function saveStudentAge() {
+      const raw = String(studentAgeInput?.value || "").trim();
+      const n = Math.round(Number(raw));
+      if (!Number.isFinite(n) || n < 3 || n > 100) {
+        setStatus("Age must be a whole number from 3 to 100.", "error");
+        return;
+      }
+      saveAgeBtn.disabled = true;
+      setStatus("Saving learner age...");
+      try {
+        const r = await authFetch(`${apiRoot}/api/settings/student-age`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ studentAge: n })
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+        if (studentAgeInput) studentAgeInput.value = String(data.studentAge ?? n);
+        setStatus("Learner age saved. Character chat and tutor will use it on the next request.", "ok");
+      } catch (error) {
+        setStatus(`Save age failed: ${error.message}`, "error");
+      } finally {
+        saveAgeBtn.disabled = false;
+      }
+    }
+
+    async function saveOllamaModel() {
+      const model = String(localLlmModel?.value || "").trim();
+      if (!model) {
+        setStatus("Enter an Ollama model name (e.g. gemma2:2b).", "error");
+        return;
+      }
+      saveOllamaModelBtn.disabled = true;
+      setStatus("Saving Ollama model...");
+      try {
+        const r = await authFetch(`${apiRoot}/api/settings/ollama-model`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ localLlmModel: model })
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+        if (localLlmModel) localLlmModel.value = data.localLlmModel || model;
+        syncOllamaPresetSelect();
+        setStatus(`Ollama model saved as “${data.localLlmModel || model}”. Used when AI mode is Offline.`, "ok");
+      } catch (error) {
+        setStatus(`Save Ollama model failed: ${error.message}`, "error");
+      } finally {
+        saveOllamaModelBtn.disabled = false;
+      }
+    }
+
+    async function saveOfflineSettings() {
+      saveOfflineBtn.disabled = true;
+      setStatus("Saving offline settings...");
+      try {
+        const r = await authFetch(`${apiRoot}/api/settings/local-ai`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            aiMode: offlineAiSelect?.value === "on" ? "local" : "cloud",
+            localLlmBase: localLlmBase?.value || "",
+            localLlmModel: localLlmModel?.value || "",
+            localLlmBackend: localLlmBackendSelect?.value || "ollama",
+            localLlmActiveSource: localLlmActiveSourceSelect?.value || "bundled",
+            localLlmCustomGgufPath: localLlmCustomGgufPath?.value || ""
+          })
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+        if (offlineAiSelect) {
+          const on = Boolean(data.effectiveMode === "local");
+          offlineAiSelect.value = on ? "on" : "off";
+        }
+        if (localLlmBase) localLlmBase.value = data.localLlmBase || "";
+        if (localLlmModel) localLlmModel.value = data.localLlmModel || "";
+        if (localLlmBackendSelect) {
+          localLlmBackendSelect.value = data.localLlmBackend === "embedded" ? "embedded" : "ollama";
+        }
+        if (localLlmActiveSourceSelect) {
+          const s = data.localLlmActiveSource || "bundled";
+          localLlmActiveSourceSelect.value = ["bundled", "downloaded", "custom"].includes(s)
+            ? s
+            : "bundled";
+        }
+        if (localLlmCustomGgufPath) localLlmCustomGgufPath.value = data.localLlmCustomGgufPath || "";
+        syncOfflineBackendUi();
+        syncOllamaPresetSelect();
+        await refreshLocalLlmStatus();
+        setStatus(
+          `Offline settings saved. Effective mode: ${data.effectiveMode}. Restart is not required.`,
+          "ok"
+        );
+      } catch (error) {
+        setStatus(`Save offline settings failed: ${error.message}`, "error");
+      } finally {
+        saveOfflineBtn.disabled = false;
+      }
+    }
+
+    ollamaModelPreset?.addEventListener("change", () => {
+      const v = ollamaModelPreset.value;
+      if (v && v !== "__custom__" && localLlmModel) localLlmModel.value = v;
+    });
+    localLlmModel?.addEventListener("input", () => syncOllamaPresetSelect());
+    localLlmBackendSelect?.addEventListener("change", () => syncOfflineBackendUi());
+
+    async function downloadUpgradeGguf() {
+      if (!downloadUpgradeGgufBtn) return;
+      downloadUpgradeGgufBtn.disabled = true;
+      setStatus("Downloading upgrade GGUF (may take several minutes)…");
+      try {
+        const url = String(localLlmDownloadUrlInput?.value || "").trim();
+        const body = url ? { url } : {};
+        const r = await authFetch(`${apiRoot}/api/local-llm/download`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+        setStatus(`Upgrade saved (${formatBytes(data.bytes)}). Select “Downloaded upgrade” and save offline settings if needed.`, "ok");
+        await refreshLocalLlmStatus();
+      } catch (error) {
+        setStatus(`Download failed: ${error.message}`, "error");
+      } finally {
+        downloadUpgradeGgufBtn.disabled = !proAccessActive;
+      }
+    }
+
+    reloadBtn.addEventListener("click", loadState);
+    saveBtn.addEventListener("click", saveKey);
+    saveOpenrouterBtn.addEventListener("click", saveOpenrouterKey);
+    saveCloudAiBtn.addEventListener("click", saveCloudAiPreferences);
+    saveStoryBtn.addEventListener("click", saveStoryUrl);
+    saveOllamaModelBtn.addEventListener("click", saveOllamaModel);
+    saveOfflineBtn.addEventListener("click", saveOfflineSettings);
+    saveAgeBtn.addEventListener("click", saveStudentAge);
+    downloadUpgradeGgufBtn?.addEventListener("click", downloadUpgradeGguf);
+    loadEntitlement().finally(loadState);
+  </script>
+</body>
+</html>

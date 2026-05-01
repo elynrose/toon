@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" class="firebase-auth-login-page">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Playground — Sign in</title>
+  <link rel="stylesheet" href="auth-gate.css" />
+</head>
+<body class="firebase-auth-page-body">
+  <main class="firebase-auth-page" role="main">
+    <div class="firebase-auth-card">
+      <h1 id="firebaseAuthTitle">Sign in to continue</h1>
+      <p class="firebase-auth-sub">Use Google or email.</p>
+      <button type="button" id="firebaseGoogleBtn" class="firebase-auth-google">Continue with Google</button>
+      <div class="firebase-auth-divider">or email</div>
+      <label for="firebaseEmail">Email</label>
+      <input type="email" id="firebaseEmail" autocomplete="email" />
+      <label for="firebasePassword">Password</label>
+      <input type="password" id="firebasePassword" autocomplete="current-password" />
+      <div class="firebase-auth-row">
+        <button type="button" id="firebaseEmailSignInBtn">Sign in</button>
+        <button type="button" id="firebaseEmailSignUpBtn" class="secondary">Create account</button>
+      </div>
+      <p id="firebaseAuthError" class="firebase-auth-error" role="alert" hidden></p>
+    </div>
+  </main>
+  <script type="module" src="auth-gate.js"></script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video gallery — AI Playground</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="gallery-page">
+  <div class="topbar gallery-topbar">
+    <a class="secondary-btn gallery-topbar-link" href="app.html">Back to stage</a>
+    <div class="status gallery-topbar-title">
+      <strong>Video gallery</strong>
+      <span class="gallery-subtitle">Recordings from this browser are listed here. Click a thumbnail to play.</span>
+    </div>
+  </div>
+
+  <main class="gallery-shell">
+    <p id="galleryLoadNote" class="gallery-load-note subtle" hidden>Loading…</p>
+    <div id="galleryEmpty" class="gallery-empty" hidden>
+      No saved recordings yet. Finish a recording on the main stage; it will appear here automatically.
+    </div>
+    <div id="galleryGrid" class="gallery-grid" aria-label="Recorded videos"></div>
+  </main>
+
+  <div class="recording-modal" id="galleryPlayerModal" aria-hidden="true" role="dialog" aria-label="Video playback">
+    <div class="recording-modal-panel" role="document">
+      <div class="recording-modal-header">
+        <strong id="galleryPlayerTitle">Recording</strong>
+        <button type="button" class="secondary" id="galleryPlayerClose">Close</button>
+      </div>
+      <video id="galleryPlayerVideo" controls playsinline></video>
+    </div>
+  </div>
+
+  <script src="video-gallery-store.js"></script>
+  <script>
+    (function () {
+      const grid = document.getElementById("galleryGrid");
+      const empty = document.getElementById("galleryEmpty");
+      const loadNote = document.getElementById("galleryLoadNote");
+      const modal = document.getElementById("galleryPlayerModal");
+      const modalVideo = document.getElementById("galleryPlayerVideo");
+      const modalTitle = document.getElementById("galleryPlayerTitle");
+      const closeBtn = document.getElementById("galleryPlayerClose");
+
+      let thumbUrls = [];
+      let playbackUrl = null;
+
+      function revokeThumbs() {
+        thumbUrls.forEach(u => {
+          try {
+            URL.revokeObjectURL(u);
+          } catch (_) {}
+        });
+        thumbUrls = [];
+      }
+
+      function closePlayer() {
+        modalVideo.pause();
+        modalVideo.removeAttribute("src");
+        modalVideo.load();
+        modal.classList.remove("open");
+        modal.setAttribute("aria-hidden", "true");
+        if (playbackUrl) {
+          try {
+            URL.revokeObjectURL(playbackUrl);
+          } catch (_) {}
+          playbackUrl = null;
+        }
+      }
+
+      function openPlayer(record) {
+        if (!record || !record.blob) return;
+        closePlayer();
+        playbackUrl = URL.createObjectURL(record.blob);
+        modalVideo.src = playbackUrl;
+        modalTitle.textContent = record.fileName || "Recording";
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+        modalVideo.currentTime = 0;
+        modalVideo.play().catch(() => {});
+      }
+
+      function formatWhen(ts) {
+        try {
+          return new Date(ts).toLocaleString(undefined, {
+            dateStyle: "medium",
+            timeStyle: "short"
+          });
+        } catch {
+          return "";
+        }
+      }
+
+      async function renderGallery() {
+        revokeThumbs();
+        grid.innerHTML = "";
+        empty.hidden = true;
+        loadNote.hidden = false;
+
+        const api = window.ToonVideoGallery;
+        if (!api || typeof api.listRecordings !== "function") {
+          loadNote.hidden = true;
+          empty.hidden = false;
+          empty.textContent = "Gallery storage is not available in this browser.";
+          return;
+        }
+
+        let rows = [];
+        try {
+          rows = await api.listRecordings();
+        } catch (e) {
+          loadNote.hidden = true;
+          empty.hidden = false;
+          empty.textContent = "Could not read the gallery: " + (e && e.message ? e.message : "unknown error");
+          return;
+        }
+
+        loadNote.hidden = true;
+        if (!rows.length) {
+          empty.hidden = false;
+          return;
+        }
+
+        rows.forEach(record => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "gallery-card";
+          btn.setAttribute("aria-label", `Play ${record.fileName || "video"}`);
+
+          const thumbWrap = document.createElement("div");
+          thumbWrap.className = "gallery-card-thumb-wrap";
+
+          if (record.posterBlob && record.posterBlob.size > 0) {
+            const u = URL.createObjectURL(record.posterBlob);
+            thumbUrls.push(u);
+            const img = document.createElement("img");
+            img.alt = "";
+            img.src = u;
+            img.loading = "lazy";
+            thumbWrap.appendChild(img);
+          } else if (record.blob) {
+            const u = URL.createObjectURL(record.blob);
+            thumbUrls.push(u);
+            const v = document.createElement("video");
+            v.src = u;
+            v.muted = true;
+            v.defaultMuted = true;
+            v.playsInline = true;
+            v.setAttribute("playsinline", "");
+            v.preload = "metadata";
+            v.setAttribute("aria-hidden", "true");
+            thumbWrap.appendChild(v);
+          } else {
+            const ph = document.createElement("div");
+            ph.className = "gallery-card-placeholder";
+            ph.textContent = "No preview";
+            thumbWrap.appendChild(ph);
+          }
+
+          const meta = document.createElement("div");
+          meta.className = "gallery-card-meta";
+          const title = document.createElement("div");
+          title.className = "gallery-card-title";
+          title.textContent = record.fileName || "Recording";
+          const when = document.createElement("div");
+          when.className = "gallery-card-date";
+          when.textContent = formatWhen(record.createdAt);
+          meta.append(title, when);
+
+          btn.append(thumbWrap, meta);
+          btn.addEventListener("click", () => openPlayer(record));
+          grid.appendChild(btn);
+        });
+      }
+
+      closeBtn.addEventListener("click", closePlayer);
+      modal.addEventListener("click", e => {
+        if (e.target === modal) closePlayer();
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && modal.classList.contains("open")) closePlayer();
+      });
+
+      renderGallery();
+    })();
+  </script>
+</body>
+</html>

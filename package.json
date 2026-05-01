@@ -1,0 +1,106 @@
+{
+  "name": "toon",
+  "version": "1.0.0",
+  "description": "AI Playground — live lipsync characters and scene tools",
+  "author": "AI Playground",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.mjs",
+  "scripts": {
+    "story-server": "node server/story-server.mjs",
+    "download-bundled-gguf": "node scripts/download-local-gguf.mjs --bundled",
+    "download-upgrade-gguf": "node scripts/download-local-gguf.mjs --upgrade",
+    "firestore:entitlements": "node scripts/list-firestore-entitlements.mjs",
+    "electron": "electron .",
+    "start": "npm run electron",
+    "build": "node scripts/electron-builder-run.mjs",
+    "build:dir": "node scripts/electron-builder-run.mjs --dir",
+    "build:win": "node scripts/electron-builder-run.mjs --win",
+    "build:win:fresh": "node scripts/electron-builder-run.mjs --win --config.directories.output=dist-build-win",
+    "build:win:isolated": "node scripts/electron-builder-run.mjs --win --config.directories.output=dist-electron-out",
+    "build:win:safe": "node scripts/build-win-out.mjs",
+    "clean:dist": "node scripts/clean-dist.mjs",
+    "purge:dist": "node scripts/purge-dist.mjs",
+    "clean:www": "node scripts/clean-www.mjs",
+    "clean:workspace": "npm run clean:dist && npm run clean:www",
+    "build:mac": "node scripts/electron-builder-run.mjs --mac",
+    "mobile:prepare": "node scripts/prepare-www.mjs",
+    "mobile:sync": "npm run mobile:prepare && npx cap sync",
+    "mobile:ios:add": "npx cap add ios",
+    "mobile:ios:open": "npx cap open ios",
+    "test": "node --test --test-concurrency=1 server/lib/offline-env.test.mjs server/lib/url-normalize.test.mjs test/smoke-story-server.test.mjs",
+    "extract:app-stage": "node scripts/extract-app-stage.mjs",
+    "patch:app-html-stage": "node scripts/patch-app-html-stage.mjs"
+  },
+  "build": {
+    "appId": "com.aiplayground.desktop",
+    "productName": "AI Playground",
+    "npmRebuild": false,
+    "directories": {
+      "output": "dist-app"
+    },
+    "files": [
+      "electron/**/*",
+      "server/**/*",
+      "package.json",
+      "*.html",
+      "*.css",
+      "*.js",
+      "firebase-config.js",
+      "auth-gate.js",
+      "auth-gate.css",
+      "characters/**/*",
+      "backgrounds/**/*",
+      "props/**/*",
+      "js/**/*",
+      "data/**/*",
+      "!**/*firebase-adminsdk*.json",
+      "!**/*Firebase-Adminsdk*.json",
+      "!**/*service-account*.json",
+      "!**/.env",
+      "!**/.env.*",
+      "!*.pem",
+      "!*.p12"
+    ],
+    "asar": false,
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        "portable",
+        "nsis"
+      ]
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.education"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Education"
+    }
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.3.1",
+    "@capacitor/ios": "^8.3.1",
+    "cross-env": "^10.1.0",
+    "electron": "^41.3.0",
+    "electron-builder": "^26.8.1"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.3.1",
+    "@huggingface/transformers": "^4.2.0",
+    "dotenv": "^17.4.2",
+    "ffmpeg-static": "^5.3.0",
+    "firebase": "^12.12.1",
+    "firebase-admin": "^10.1.0",
+    "kokoro-js": "^1.2.1",
+    "node-llama-cpp": "^3.18.1",
+    "sqlite3": "^6.0.1",
+    "stripe": "^22.1.0"
+  }
+}

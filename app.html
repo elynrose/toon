@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Playground — Live lipsync</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script type="module" src="auth-gate.js"></script>
+<!--
+WALK CYCLE REMOVED
+
+The walking-cycle experiments were removed because the generated walk rows were not stable enough.
+This file intentionally returns to the stable behavior:
+- hover activates a character
+- active character lip-syncs
+- characters are draggable
+- left / center / right facing still works
+- no walking drag animation is used
+-->
+
+<!--
+SPRITE ALIGNMENT FIX NOTES
+
+The final fix was NOT to use equal 3x5 grid slicing.
+
+The generated sprite sheets looked like grids, but the characters inside each cell were not
+perfectly aligned to the grid boundaries. Equal cropping caused legs/feet to be cut off and
+caused detached artifacts to appear when talking/blinking.
+
+The working remedy:
+1. Remove the connected light checkerboard/background from each full sprite sheet.
+2. Detect the 15 visible full-body connected components on the sheet.
+3. Sort detected components into 5 rows x 3 columns by actual component center position:
+   rows = idle, talk_small, talk_medium, talk_wide, blink
+   columns = left, center, right
+4. Crop each pose from its detected full-body component, with a small safety margin.
+5. Rebuild every frame onto a shared transparent canvas.
+6. For each character/direction, use the idle frame as the anchor reference.
+7. Align every frame to the same bottom-center anchor before embedding it in SPRITES.
+8. Keep the browser rendering anchored with object-fit: contain and object-position: center bottom.
+
+In short:
+Do not rigid-crop the sprite sheets.
+Detect the full-body sprite components, then bottom-center anchor them into a shared canvas.
+-->
+
+  <header class="topbar app-topbar" role="banner">
+    <div class="app-topbar-actions">
+      <button id="micButton">Start mic</button>
+      <button id="askTutorButton" class="ask-toggle" type="button" aria-pressed="false">Ask: Off</button>
+      <a class="secondary-btn gallery-topbar-link" href="gallery.html">Gallery</a>
+      <button id="buyAccessBtn" class="secondary-btn buy-access-btn" type="button" hidden>
+        Buy Pro $29.99
+      </button>
+      <button id="openSettingsBtn" class="secondary-btn" type="button">Settings</button>
+      <button
+        id="firebaseSignOutBtn"
+        class="secondary-btn app-logout-btn"
+        type="button"
+        hidden
+        aria-label="Log out of AI Playground"
+      >
+        Log out
+      </button>
+    </div>
+    <div class="status app-topbar-status">
+      <strong id="statusTitle">Tap Start mic, then hover a character</strong>
+      <span id="statusText">Click a character to select it for moving and scaling. Hover over any character to make it lip-sync.</span>
+    </div>
+    <div class="meter app-topbar-meter" aria-label="voice volume meter">
+      <div class="meter-fill" id="meterFill"></div>
+    </div>
+    <div
+      id="connectivityBadge"
+      class="app-connectivity-badge is-online"
+      role="status"
+      aria-live="polite"
+      aria-label="Network: online"
+    >
+      Online
+    </div>
+  </header>
+  <script>
+    (function initConnectivityBadge() {
+      const el = document.getElementById("connectivityBadge");
+      if (!el) return;
+      function sync() {
+        const online = navigator.onLine;
+        el.textContent = online ? "Online" : "Offline";
+        el.classList.toggle("is-online", online);
+        el.classList.toggle("is-offline", !online);
+        el.setAttribute("aria-label", online ? "Network: online" : "Network: offline");
+      }
+      sync();
+      window.addEventListener("online", sync);
+      window.addEventListener("offline", sync);
+    })();
+  </script>
+<main class="stage">
+    <div class="recording-area" id="recordingArea" aria-hidden="true">
+      <div class="background-image-layer empty" id="backgroundImageLayer"></div>
+      <div class="scene-props-layer" id="scenePropsLayer" aria-hidden="true"></div>
+      <div class="stage-subtitle" id="chatSubtitle" aria-live="polite"></div>
+    </div>
+    <div class="character active on-stage" data-name="Milo" data-key="milo" data-expertise="How AI learns from examples &amp; data" style="left: 520px; top: 300px;">
+      <div class="sprite-wrap"><img class="sprite" alt="Milo sprite" /></div>
+    </div>
+
+    <div class="character" data-name="Lily" data-key="girl" data-expertise="Writing clear prompts &amp; kind AI chats" style="left: 390px; top: 120px;">
+      <div class="sprite-wrap"><img class="sprite" alt="Girl sprite" /></div>
+    </div>
+
+    <div class="character" data-name="Luna" data-key="luna" data-expertise="Turning ideas into step-by-step prompt experiments" style="left: 260px; top: 120px;">
+      <div class="sprite-wrap"><img class="sprite" alt="Luna sprite" /></div>
+    </div>
+
+    <div class="character" data-name="Pixel" data-key="pixel" data-expertise="Logic, plans &amp; double-checking AI answers" style="left: 700px; top: 120px;">
+      <div class="sprite-wrap"><img class="sprite" alt="Pixel sprite" /></div>
+    </div>
+
+    <div class="character" data-name="Dog" data-key="dog" data-expertise="Art, stories &amp; music with AI (fair &amp; original)" style="left: 210px; top: 330px;">
+      <div class="sprite-wrap"><img class="sprite" alt="Dog sprite" /></div>
+    </div>
+
+    <div class="character" data-name="Nori" data-key="nori" data-expertise="Facts online, bias &amp; safer sharing" style="left: 520px; top: 330px;">
+      <div class="sprite-wrap"><img class="sprite" alt="Nori sprite" /></div>
+    </div>
+
+    <div class="character" data-name="Charles" data-key="oldman" data-expertise="Wise choices: when AI helps or harms" style="left: 830px; top: 330px;">
+      <div class="sprite-wrap"><img class="sprite" alt="Old man sprite" /></div>
+    </div>
+
+    <div class="character" data-name="Cherry" data-key="cherry" data-expertise="Bright ideas, kindness &amp; checking what AI says" style="left: 960px; top: 225px;">
+      <div class="sprite-wrap"><img class="sprite" alt="Cherry sprite" /></div>
+    </div>
+  </main>
+
+
+
+  <div class="cards-layer app-workbench" aria-label="Controls">
+    <nav class="app-rail" aria-label="Tool sections" role="tablist">
+      <a href="#panel-recording" class="app-rail-link" title="Recording" role="tab" aria-controls="panel-recording" id="tab-recording" aria-selected="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg>
+      </a>
+      <a href="#panel-props" class="app-rail-link" title="Scene props" role="tab" id="tab-props" aria-controls="panel-props" aria-selected="false">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 7h4v4H4V7zm6 0h10v4H10V7zM4 13h4v4H4v-4zm6 0h10v4H10v-4z"/></svg>
+      </a>
+      <a href="#panel-story" class="app-rail-link" title="AI Story" role="tab" id="tab-story" aria-controls="panel-story" aria-selected="false">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6 4h12a2 2 0 012 2v14l-4-2-4 2-4-2-4 2V6a2 2 0 012-2zm2 2v11l2 .88 2-.88V6H8z"/></svg>
+      </a>
+      <a href="#panel-characters" class="app-rail-link" title="Characters" role="tab" id="tab-characters" aria-controls="panel-characters" aria-selected="false">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+      </a>
+      <a href="#panel-backgrounds" class="app-rail-link" title="Backgrounds" role="tab" id="tab-backgrounds" aria-controls="panel-backgrounds" aria-selected="false">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+      </a>
+      <a href="#panel-chat" class="app-rail-link" title="Character chat" role="tab" id="tab-chat" aria-controls="panel-chat" aria-selected="false">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
+      </a>
+    </nav>
+    <div class="app-panel-wrap">
+    <div class="panel-column panel-column-unified app-panel-scroll app-panel-tabbed" aria-label="Tool panels">
+    <section id="panel-recording" class="tool-card ui-card card-recording is-tab-panel-active" role="tabpanel" aria-labelledby="tab-recording">
+      <strong>Recording</strong>
+      <div class="control-row">
+        <button type="button" id="startRecordBtn" class="secondary record-icon-btn record-icon-btn--start" aria-label="Record" title="Record">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>
+        </button>
+        <button type="button" id="restartRecordBtn" class="secondary record-icon-btn" disabled aria-label="Restart recording" title="Restart recording">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 5V1L7 6l5 5V7c2.76 0 5 2.24 5 5 0 1.64-.79 3.09-2 4l1.42 1.42C18.16 14.6 19 13.35 19 12c0-3.87-3.13-7-7-7zm0 14v4l5-5-5-5v4c-2.76 0-5-2.24-5-5 0-1.64.79-3.09 2-4L5.58 7.58C5.84 9.4 5 10.65 5 12c0 3.87 3.13 7 7 7z"/></svg>
+        </button>
+        <button type="button" id="pauseRecordBtn" class="secondary record-icon-btn record-icon-btn--pause" disabled aria-label="Pause recording" title="Pause recording">
+          <svg class="record-icon-svg record-icon-svg--pause" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          <svg class="record-icon-svg record-icon-svg--resume" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7L8 5z"/></svg>
+        </button>
+        <button type="button" id="stopRecordBtn" class="danger record-icon-btn" disabled aria-label="Stop recording" title="Stop recording">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6 6h12v12H6V6z"/></svg>
+        </button>
+      </div>
+      <div class="note" id="recordingStatus"></div>
+      <a id="downloadRecordingLink" download="character-recording.webm">Download recording</a>
+    </section>
+
+    <section id="panel-props" class="tool-card ui-card card-props" role="tabpanel" aria-labelledby="tab-props">
+      <strong>Scene props</strong>
+      <label for="generatePropPrompt">Prop prompt (transparent PNG)</label>
+      <textarea id="generatePropPrompt" rows="5" placeholder="Wooden park bench, picnic basket, simple cartoon prop"></textarea>
+      <div class="control-row">
+        <button id="generatePropBtn" class="secondary" type="button">Generate prop</button>
+      </div>
+      <div class="note" id="propStatus"></div>
+      <div id="propGenProgress" class="gen-progress-wrap" hidden>
+        <div class="gen-progress-row">
+          <span class="gen-spinner" aria-hidden="true"></span>
+          <span class="gen-progress-label">Generating prop…</span>
+        </div>
+        <div class="gen-progress-track" aria-hidden="true"><div class="gen-progress-bar"></div></div>
+      </div>
+      <div class="prop-gallery-panel" aria-label="Prop gallery">
+        <div class="subtle prop-gallery-hint">Prop gallery — tap a thumbnail to show or hide it on the stage (like characters).</div>
+        <div class="roster-scroll roster-scroll--props">
+          <div class="character-roster-grid prop-roster-grid" id="propRosterGrid"></div>
+        </div>
+      </div>
+      <div class="subtle" id="propSelectedLabel">No prop selected</div>
+      <label for="propScaleSlider">Selected prop size</label>
+      <div class="control-row">
+        <input id="propScaleSlider" type="range" min="30" max="200" value="100" disabled>
+        <span id="propScaleReadout" class="scale-readout">100%</span>
+      </div>
+      <div class="control-row prop-physics-toggle-row">
+        <label class="prop-physics-label">
+          <input id="propPhysicsToggle" type="checkbox" disabled> Motion on
+        </label>
+      </div>
+      <label for="propPhysicsEffect">Motion type</label>
+      <div class="control-row">
+        <select id="propPhysicsEffect" class="prop-physics-select" disabled>
+          <option value="fall">Fall &amp; bounce</option>
+          <option value="float">Float / bob</option>
+          <option value="fly">Fly / drift</option>
+          <option value="orbit">Orbit</option>
+          <option value="rock">Rock / tilt</option>
+          <option value="spin">Spin / rotate</option>
+          <option value="pulse">Pulse (expand–contract)</option>
+          <option value="swell">Swell (slow breathe)</option>
+          <option value="zoom">Zoom in &amp; out</option>
+          <option value="shake">Shake</option>
+        </select>
+      </div>
+      <label for="propPhysicsSpeedSlider">Speed</label>
+      <div class="control-row">
+        <input id="propPhysicsSpeedSlider" type="range" min="20" max="250" value="100" disabled>
+        <span id="propPhysicsSpeedReadout" class="scale-readout">100%</span>
+      </div>
+      <label for="propPhysicsGravitySlider" id="propPhysicsStrengthLabel">Strength</label>
+      <div class="control-row">
+        <input id="propPhysicsGravitySlider" type="range" min="20" max="250" value="100" disabled>
+        <span id="propPhysicsGravityReadout" class="scale-readout">100%</span>
+      </div>
+      <div id="propPhysicsBounceRow">
+        <label for="propPhysicsBounceSlider">Bounce (floor)</label>
+        <div class="control-row">
+          <input id="propPhysicsBounceSlider" type="range" min="0" max="90" value="35" disabled>
+          <span id="propPhysicsBounceReadout" class="scale-readout">35%</span>
+        </div>
+      </div>
+      <div class="control-row">
+        <button id="deletePropBtn" type="button" class="danger" disabled>Remove prop</button>
+      </div>
+    </section>
+
+    <section id="panel-story" class="tool-card ui-card card-story" role="tabpanel" aria-labelledby="tab-story">
+      <strong>AI Story</strong>
+      <div class="note" id="storyHelp">Run <code>npm run story-server</code>. Cloud: OpenAI key in Settings. Offline: Settings → Offline AI + Ollama (e.g. <code>gemma2:2b</code>). Local Whisper + Kokoro TTS; image generation still uses OpenAI if enabled.</div>
+      <input type="hidden" id="storyApiBase" value="http://localhost:3847" />
+      <label for="storyPrompt">Story prompt</label>
+      <textarea id="storyPrompt" rows="2" placeholder="A picnic, a storm, and a mystery sound from the bushes."></textarea>
+      <div class="control-row">
+        <button type="button" id="storyStartBtn" class="secondary">Play story</button>
+        <button type="button" id="storyStopBtn" class="danger" disabled>Stop</button>
+      </div>
+      <div class="note" id="storyStatus"></div>
+    </section>
+
+    <section id="panel-characters" class="tool-card ui-card card-characters" role="tabpanel" aria-labelledby="tab-characters">
+      <strong>Characters</strong>
+      <label for="characterScaleSlider">Character scale</label>
+      <div class="subtle" id="scaleTargetLabel">Selected character: Milo</div>
+      <div class="control-row">
+        <button id="scaleDownBtn" class="secondary">-</button>
+        <button id="scaleUpBtn" class="secondary">+</button>
+        <button id="scaleResetBtn" class="secondary">Reset</button>
+        <span id="scaleReadout" class="scale-readout">100%</span>
+      </div>
+      <div class="control-row">
+        <input id="characterScaleSlider" type="range" min="50" max="180" value="100">
+      </div>
+      <div class="note"></div>
+      <div class="roster-scroll roster-scroll--characters">
+        <div class="character-roster-grid" id="characterRosterGrid"></div>
+      </div>
+    </section>
+
+    <section id="panel-backgrounds" class="tool-card ui-card card-backgrounds" role="tabpanel" aria-labelledby="tab-backgrounds">
+      <strong>Backgrounds</strong>
+      <label for="backgroundFileInput">Background images</label>
+      <div class="control-row">
+        <input id="backgroundFileInput" type="file" accept="image/*" multiple>
+      </div>
+      <label for="generateBackgroundPrompt">Generate background prompt</label>
+      <textarea id="generateBackgroundPrompt" rows="2" placeholder="Sunny forest clearing, cozy cartoon style"></textarea>
+      <div class="control-row">
+        <button id="generateBackgroundBtn" class="secondary" type="button">Generate background</button>
+      </div>
+      <label for="backgroundOpacitySlider">Background opacity</label>
+      <div class="control-row">
+        <input id="backgroundOpacitySlider" type="range" min="20" max="100" value="82">
+      </div>
+      <div class="control-row background-tuning-row">
+        <label for="backgroundZoomSlider">Background zoom</label>
+        <input id="backgroundZoomSlider" type="range" min="80" max="150" value="100">
+        <button id="backgroundKenToggle" class="secondary" type="button" aria-pressed="false">Ken: Off</button>
+      </div>
+      <div class="note" id="backgroundStatus"></div>
+      <div id="backgroundGenProgress" class="gen-progress-wrap" hidden>
+        <div class="gen-progress-row">
+          <span class="gen-spinner" aria-hidden="true"></span>
+          <span class="gen-progress-label">Generating background…</span>
+        </div>
+        <div class="gen-progress-track" aria-hidden="true"><div class="gen-progress-bar"></div></div>
+      </div>
+      <div class="roster-scroll roster-scroll--backgrounds">
+        <div class="background-card-grid" id="backgroundCardGrid"></div>
+      </div>
+    </section>
+
+    <div id="panel-chat" class="tool-card ui-card hint hint-chat" role="tabpanel" aria-labelledby="tab-chat">
+      <div class="chat-panel-head">
+        <strong class="chat-panel-title">Character Chat</strong>
+        <button type="button" id="chatClearHistoryBtn" class="secondary" title="Delete all saved messages from the story server database (data/settings.sqlite)">Clear chat history</button>
+      </div>
+      <div id="chatLog" class="chat-log" role="log" aria-label="Chat transcript"></div>
+      <div class="chat-composer">
+        <textarea id="chatInput" rows="2" placeholder="Ask a question (for example: Milo, explain gravity simply)."></textarea>
+        <div class="control-row">
+          <button type="button" id="chatFeelingLuckyBtn" class="secondary" title="Generate a mini-lesson and fill the box with a prompt to try">Feeling lucky</button>
+          <button type="button" id="chatSendBtn">Send</button>
+        </div>
+        <div id="chatPromptOffer" class="chat-prompt-offer" hidden>
+          <div id="chatPromptOfferSummary" class="chat-prompt-offer-summary"></div>
+          <div class="chat-prompt-offer-actions">
+            <button type="button" id="chatPromptOfferYes" class="secondary">Yes, add to chat</button>
+            <button type="button" id="chatPromptOfferNo" class="secondary">Dismiss</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    </div>
+    </div>
+  </div>
+
+  <footer class="app-bottombar" role="contentinfo">
+    <span class="app-bottombar-hint">Hover characters for lip-sync · Click to select · Drag to move</span>
+    <span class="app-bottombar-badge" aria-hidden="true">Stage 960 × 540</span>
+  </footer>
+
+  <div class="record-pointer" id="recordPointer" aria-hidden="true"></div>
+
+  <div class="recording-modal" id="recordingModal" aria-hidden="true" role="dialog" aria-label="Recording preview">
+    <div class="recording-modal-panel">
+      <div class="recording-modal-header">
+        <strong>Recording ready</strong>
+        <button id="closeRecordingModalBtn" class="secondary" type="button">Close</button>
+      </div>
+      <video id="recordingModalVideo" controls playsinline></video>
+      <div class="recording-modal-actions">
+        <a id="modalDownloadRecordingLink" download="character-recording.webm">Download video</a>
+      </div>
+    </div>
+  </div>
+
+
+
+<script>
+(function railTabs() {
+  var mq = window.matchMedia("(min-width: 1181px)");
+  var rail = document.querySelector(".app-rail");
+  var panelRoot = document.querySelector(".app-panel-scroll.app-panel-tabbed");
+  if (!rail || !panelRoot) return;
+
+  var links = rail.querySelectorAll('a[href^="#"]');
+  var lastTabId = null;
+
+  function targets() {
+    var list = [];
+    links.forEach(function (a) {
+      var id = a.getAttribute("href").slice(1);
+      var panel = id ? document.getElementById(id) : null;
+      if (panel) list.push({ id: id, panel: panel, link: a });
+    });
+    return list;
+  }
+
+  function setDesktopTab(activeId) {
+    var tt = targets();
+    tt.forEach(function (t) {
+      var on = t.id === activeId;
+      t.panel.classList.toggle("is-tab-panel-active", on);
+      t.panel.setAttribute("aria-hidden", on ? "false" : "true");
+      t.link.classList.toggle("is-active", on);
+      t.link.setAttribute("aria-selected", on ? "true" : "false");
+    });
+  }
+
+  function setMobileShowAll() {
+    targets().forEach(function (t) {
+      t.panel.classList.add("is-tab-panel-active");
+      t.panel.setAttribute("aria-hidden", "false");
+      t.link.classList.remove("is-active");
+      t.link.setAttribute("aria-selected", "false");
+    });
+  }
+
+  function applyMode() {
+    var tt = targets();
+    if (!tt.length) return;
+    if (mq.matches) {
+      var id = lastTabId || tt[0].id;
+      var hasId = tt.some(function (x) { return x.id === id; });
+      setDesktopTab(hasId ? id : tt[0].id);
+    } else {
+      setMobileShowAll();
+    }
+  }
+
+  links.forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      var id = a.getAttribute("href").slice(1);
+      if (mq.matches) {
+        e.preventDefault();
+        lastTabId = id;
+        setDesktopTab(id);
+      }
+    });
+  });
+
+  mq.addEventListener("change", applyMode);
+  applyMode();
+})();
+</script>
+<script src="characters.js"></script>
+  <script src="video-gallery-store.js"></script>
+  
+  <script src="js/app-stage.js"></script>
+
+  <script src="storyMode.js"></script>
+  <script src="characterChatMode.js"></script>
+  <script src="tutorMode.js"></script>
+</body>
+</html>
