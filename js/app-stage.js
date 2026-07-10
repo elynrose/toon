@@ -159,6 +159,9 @@
     let backgroundKenBurns = false;
     let isRestoringBackgroundState = false;
     let backgroundCardButtons = new Map();
+
+    const GALLERY_DELETE_ICON =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
     const scenePropById = new Map();
     const propRosterButtons = new Map();
     const propVelocities = new Map();
@@ -517,6 +520,7 @@
     }
 
     function setTalkingCharacter(character) {
+      if (chatExclusiveSpeaker && character && character !== chatExclusiveSpeaker) return;
       talkingCharacter = character;
       const name = character?.dataset?.name || "Narration";
       statusTitle.textContent = micStream ? `${name} is talking` : `${activeCharacter?.dataset.name || "No character"} is selected`;
@@ -603,7 +607,7 @@
 
         if (!activeCharacter) {
           statusTitle.textContent = "No character selected";
-          statusText.textContent = "Use the character picker on the right to show a character on the stage.";
+          statusText.textContent = "Pick a character from the Characters tab on the right, or tap one on stage.";
           updateScaleControls();
         }
       }
@@ -616,14 +620,20 @@
       setCharacterOnStage(character, !character.classList.contains("on-stage"));
     }
 
+    function getLipSyncSpeaker() {
+      return chatExclusiveSpeaker || talkingCharacter;
+    }
+
     function showIdleForInactiveCharacters() {
+      const speaker = getLipSyncSpeaker();
       characters.forEach(character => {
-        if (character !== talkingCharacter) applyFrame(character, FRAME.IDLE);
+        if (character !== speaker) applyFrame(character, FRAME.IDLE);
       });
     }
 
     function updateTalkingFrame(level) {
-      if (!talkingCharacter) return;
+      const speaker = getLipSyncSpeaker();
+      if (!speaker) return;
       if (activeBlinking) return;
 
       let frame = FRAME.IDLE;
@@ -631,13 +641,14 @@
       else if (level > 0.22 && level <= 0.46) frame = FRAME.TALK_MEDIUM;
       else if (level > 0.46) frame = FRAME.TALK_WIDE;
 
-      applyFrame(talkingCharacter, frame);
+      applyFrame(speaker, frame);
     }
 
     function scheduleBlink(character) {
       const delay = 1800 + Math.random() * 2800;
       const timer = setTimeout(() => {
-        const isActive = character === talkingCharacter;
+        const speaker = getLipSyncSpeaker();
+        const isActive = character === speaker;
         if (isActive) activeBlinking = true;
         applyFrame(character, FRAME.BLINK);
 
@@ -696,7 +707,7 @@
         statusTitle.textContent = talkingCharacter
           ? `${talkingCharacter.dataset.name} is talking`
           : "No character selected";
-        statusText.textContent = "Hover over a character to make it lip-sync. Click a character to select it for moving and scaling.";
+        statusText.textContent = "Move your mouse over a character so their mouth moves with your voice. Click a character to pick them for moving.";
 
         startLipSyncLoop();
       } catch (error) {
@@ -725,7 +736,7 @@
       micButton.disabled = false;
       micButton.textContent = "Start mic";
       statusTitle.textContent = `${activeCharacter?.dataset.name || "No character"} is selected`;
-      statusText.textContent = "Mic is off. Click Start mic to enable lip-sync from microphone.";
+      statusText.textContent = "Mic is off. Tap Start mic to make characters talk with your voice.";
       meterFill.style.width = "0%";
     }
 
@@ -982,6 +993,9 @@
     }
 
     function getStoryApiRoot() {
+      if (window.QanvazStoryApi?.resolveStoryApiRoot) {
+        return window.QanvazStoryApi.resolveStoryApiRoot();
+      }
       let raw = (storyApiBaseInput?.value || "http://localhost:3847").trim();
       if (!raw) raw = "http://localhost:3847";
       if (!/^https?:\/\//i.test(raw)) raw = `http://${raw}`;
@@ -1038,7 +1052,7 @@
         if (storyStartBtn) storyStartBtn.disabled = true;
         if (storyHelp) {
           storyHelp.textContent =
-            "Pro required: story generation, background generation, prop generation, and offline mode.";
+            "Pro unlocks AI stories, new backgrounds, and props. Ask a grown-up about Pro!";
         }
         return;
       }
@@ -1046,8 +1060,8 @@
       generatePropBtn.disabled = false;
       if (storyStartBtn) storyStartBtn.disabled = false;
       if (storyHelp) {
-        storyHelp.innerHTML =
-          'Run <code>npm run story-server</code>. Cloud: OpenAI key in Settings. Offline: Settings → Offline AI + Ollama (e.g. <code>gemma2:2b</code>). Local Whisper + Kokoro TTS; image generation still uses OpenAI if enabled.';
+        storyHelp.textContent =
+          "Type your story idea below, then tap Play story. Characters take turns talking!";
       }
     }
 
@@ -1152,6 +1166,35 @@
       };
     }
 
+    function setPropVisualCenterOnStage(propId) {
+      const el = scenePropById.get(propId);
+      if (!el) return false;
+      const inner = getRecordingAreaInnerRect();
+      const r = el.getBoundingClientRect();
+      if (!inner.width || !inner.height || !r.width || !r.height) return false;
+      const anchorX = 0.5;
+      const anchorY = (inner.height / 2 + r.height / 2) / inner.height;
+      el.style.left = `${anchorX * 100}%`;
+      el.style.top = `${Math.max(0, Math.min(1, anchorY)) * 100}%`;
+      snapshotRestAnchorFromLayout(el);
+      schedulePersistPropLayout(propId);
+      return true;
+    }
+
+    async function centerPropVisualOnStageWhenReady(propId) {
+      const el = scenePropById.get(propId);
+      const img = el?.querySelector("img");
+      if (!el || !img) return;
+      if (!img.complete) {
+        await new Promise(resolve => {
+          img.addEventListener("load", resolve, { once: true });
+          img.addEventListener("error", resolve, { once: true });
+        });
+      }
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      setPropVisualCenterOnStage(propId);
+    }
+
     function getPersistAnchorForProp(el) {
       const eff = normalizePropPhysicsEffect(el.dataset.physicsEffect);
       if (
@@ -1178,8 +1221,10 @@
 
     function applyPropTransform(el, prop) {
       const scale = Math.max(0.15, Math.min(4, Number(prop.scale) || 1));
-      const ax = Math.max(0, Math.min(1, Number(prop.anchorX)));
-      const ay = Math.max(0, Math.min(1, Number(prop.anchorY)));
+      const rawAnchorX = Number(prop.anchorX);
+      const rawAnchorY = Number(prop.anchorY);
+      const ax = Number.isFinite(rawAnchorX) ? Math.max(0, Math.min(1, rawAnchorX)) : 0.5;
+      const ay = Number.isFinite(rawAnchorY) ? Math.max(0, Math.min(1, rawAnchorY)) : 0.5;
       const widthPct = Math.min(92, PROP_BASE_WIDTH_PCT * scale);
       el.style.width = `${widthPct}%`;
       el.style.left = `${ax * 100}%`;
@@ -1192,8 +1237,8 @@
     function snapshotRestAnchorFromLayout(el) {
       const ax = parseFloat(el.style.left) / 100;
       const ay = parseFloat(el.style.top) / 100;
-      el.dataset.restAnchorX = String(Number.isFinite(ax) ? Math.max(0, Math.min(1, ax)) : 0.35);
-      el.dataset.restAnchorY = String(Number.isFinite(ay) ? Math.max(0, Math.min(1, ay)) : 0.72);
+      el.dataset.restAnchorX = String(Number.isFinite(ax) ? Math.max(0, Math.min(1, ax)) : 0.5);
+      el.dataset.restAnchorY = String(Number.isFinite(ay) ? Math.max(0, Math.min(1, ay)) : 0.5);
     }
 
     function applyPhysicsDataset(el, prop) {
@@ -1232,9 +1277,11 @@
     function setPropOnStage(propId, shouldShow) {
       const el = scenePropById.get(propId);
       if (!el) return;
+      const wasOnStage = el.classList.contains("on-stage");
       const show = Boolean(shouldShow);
       el.dataset.propVisible = show ? "1" : "0";
       el.classList.toggle("on-stage", show);
+      if (show && !wasOnStage) setPropVisualCenterOnStage(propId);
       updatePropRosterButtons();
       schedulePersistPropLayout(propId);
       if (show) {
@@ -1741,6 +1788,7 @@
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error || `Generate failed (${response.status})`);
         mountSceneProp(payload.prop);
+        await centerPropVisualOnStageWhenReady(payload.prop.id);
         rebuildPropGallery();
         selectSceneProp(payload.prop.id);
         propStatus.textContent = "Prop added — drag it on the canvas.";
@@ -1906,12 +1954,82 @@
       return { zoom, panX, panY };
     }
 
+    function backgroundFileNameFromUrl(url) {
+      const raw = String(url || "").trim();
+      if (!raw) return "";
+      try {
+        const pathname = new URL(raw, window.location.href).pathname;
+        const base = pathname.split("/").pop() || "";
+        return decodeURIComponent(base);
+      } catch {
+        const parts = raw.split("/");
+        return decodeURIComponent(parts[parts.length - 1] || "");
+      }
+    }
+
+    function normalizeBackgroundLibraryItem(item) {
+      if (!item || typeof item !== "object") return null;
+      const urlRaw = String(item.url || "");
+      const fileName = String(item.fileName || backgroundFileNameFromUrl(urlRaw) || "").trim();
+      let url = urlRaw;
+      if (urlRaw.startsWith("/api/backgrounds/image/")) {
+        url = getStoryApiUrl(urlRaw);
+      } else if (urlRaw.startsWith("backgrounds/") && fileName) {
+        url = getStoryApiUrl(`/api/backgrounds/image/${encodeURIComponent(fileName)}`);
+      } else if (urlRaw && !/^https?:\/\//i.test(urlRaw)) {
+        try {
+          url = new URL(urlRaw, window.location.href).href;
+        } catch {
+          url = urlRaw;
+        }
+      }
+      return {
+        name: String(item.name || "Background"),
+        url,
+        fileName: fileName || undefined,
+        isBlank: Boolean(item.isBlank)
+      };
+    }
+
+    function isDeletableServerBackground(item) {
+      const normalized = normalizeBackgroundLibraryItem(item);
+      return Boolean(normalized?.fileName && normalized.url && !normalized.isBlank);
+    }
+
+    function backgroundAssetUrlsMatch(a, b) {
+      if (!a || !b) return false;
+      try {
+        return new URL(a, window.location.href).href === new URL(b, window.location.href).href;
+      } catch {
+        return a === b;
+      }
+    }
+
+    function getPersistedCurrentBackgroundUrl() {
+      const src = currentBackgroundImage?.src || "";
+      if (!src) return "";
+      const fromList = backgroundImages.find(
+        item => item?.url && backgroundAssetUrlsMatch(item.url, src)
+      );
+      if (fromList) return fromList.url;
+      try {
+        const u = new URL(src);
+        if (u.origin === window.location.origin) {
+          const path = u.pathname.replace(/^\//, "") + u.search + u.hash;
+          return path || src;
+        }
+      } catch {
+        /* keep src */
+      }
+      return src;
+    }
+
     function saveBackgroundState() {
       if (isRestoringBackgroundState) return;
 
       const opacity = Number(backgroundOpacitySlider.value) / 100;
       const state = {
-        currentBackgroundUrl: currentBackgroundImage ? currentBackgroundImage.src : "",
+        currentBackgroundUrl: getPersistedCurrentBackgroundUrl(),
         opacity,
         zoom: backgroundZoom,
         kenBurns: backgroundKenBurns,
@@ -1929,10 +2047,12 @@
     }
 
     function updateBackgroundCards() {
-      const currentBackgroundUrl = currentBackgroundImage?.src || "";
+      const currentSrc = currentBackgroundImage?.src || "";
       backgroundCardButtons.forEach((button, item) => {
-        const isBlankActive = !currentBackgroundUrl && item.isBlank;
-        button.classList.toggle("is-active", isBlankActive || currentBackgroundUrl === item.url);
+        const isBlankActive = !currentSrc && item.isBlank;
+        const urlMatch =
+          Boolean(item.url && currentSrc && backgroundAssetUrlsMatch(item.url, currentSrc));
+        button.classList.toggle("is-active", isBlankActive || urlMatch);
       });
     }
 
@@ -1948,6 +2068,9 @@
       backgroundCardButtons = new Map();
 
       BACKGROUND_LIBRARY.forEach(item => {
+        const wrap = document.createElement("div");
+        wrap.className = "background-gallery-item";
+
         const backgroundButton = document.createElement("button");
         backgroundButton.type = "button";
         backgroundButton.className = "background-card";
@@ -1965,11 +2088,78 @@
 
         backgroundButton.appendChild(backgroundLabel);
         backgroundButton.addEventListener("click", () => selectBackgroundLibraryItem(item));
+
+        wrap.appendChild(backgroundButton);
+
+        if (isDeletableServerBackground(item)) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "prop-gallery-delete";
+          delBtn.setAttribute("aria-label", `Delete ${item.name}`);
+          delBtn.title = "Delete background permanently";
+          delBtn.innerHTML = GALLERY_DELETE_ICON;
+          delBtn.addEventListener("click", ev => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            void deleteBackgroundItem(item);
+          });
+          wrap.appendChild(delBtn);
+        }
+
         backgroundCardButtons.set(item, backgroundButton);
-        backgroundCardGrid.appendChild(backgroundButton);
+        backgroundCardGrid.appendChild(wrap);
       });
 
       updateBackgroundCards();
+    }
+
+    async function deleteBackgroundItem(item) {
+      if (!isDeletableServerBackground(item)) return;
+      const fileName = item.fileName || backgroundFileNameFromUrl(item.url);
+      const label = item.name || fileName;
+      if (
+        !window.confirm(
+          `Remove "${label}" from the server?\n\nThis deletes the image file from your backgrounds library.`
+        )
+      ) {
+        return;
+      }
+
+      backgroundStatus.textContent = "Removing background…";
+
+      try {
+        const response = await fetch(
+          getStoryApiUrl(`/api/backgrounds/${encodeURIComponent(fileName)}`),
+          { method: "DELETE" }
+        );
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || `HTTP ${response.status}`);
+
+        const wasActive = backgroundImages.some(
+          bg => bg?.url && backgroundAssetUrlsMatch(bg.url, item.url)
+        );
+
+        BACKGROUND_LIBRARY = BACKGROUND_LIBRARY.filter(
+          lib =>
+            !lib?.url ||
+            !backgroundAssetUrlsMatch(lib.url, item.url) ||
+            lib.isBlank
+        );
+        backgroundImages = backgroundImages.filter(
+          bg => !bg?.url || !backgroundAssetUrlsMatch(bg.url, item.url)
+        );
+
+        if (wasActive || !backgroundImages.length) {
+          if (BACKGROUND_LIBRARY.length) selectBackgroundLibraryItem(BACKGROUND_LIBRARY[0]);
+          else loadDefaultBackground();
+        }
+
+        renderBackgroundLibraryCards();
+        saveBackgroundState();
+        backgroundStatus.textContent = `Removed "${label}".`;
+      } catch (error) {
+        backgroundStatus.textContent = error.message || "Could not remove background.";
+      }
     }
 
     async function fetchBackgroundLibraryFromServer() {
@@ -1978,10 +2168,9 @@
         if (!response.ok) return;
         const payload = await response.json();
         const items = Array.isArray(payload?.items)
-          ? payload.items.filter(item => item?.url).map(item => ({
-              name: String(item.name || "Background"),
-              url: String(item.url)
-            }))
+          ? payload.items
+              .map(normalizeBackgroundLibraryItem)
+              .filter(item => item?.url)
           : [];
 
         if (items.length) {
@@ -2018,10 +2207,14 @@
       backgroundOpacitySlider.value = String(Math.round(opacity * 100));
       recordingArea.style.setProperty("--background-opacity", opacity.toFixed(2));
       applyBackgroundVisualState();
-      const targetIndex = savedState.currentBackgroundUrl
-        ? Math.max(0, backgroundImages.findIndex(item => item.url === savedState.currentBackgroundUrl))
-        : 0;
-      setBackgroundImageByIndex(targetIndex >= 0 ? targetIndex : 0);
+      let targetIndex = 0;
+      if (savedState.currentBackgroundUrl) {
+        const idx = backgroundImages.findIndex(item =>
+          backgroundAssetUrlsMatch(item.url, savedState.currentBackgroundUrl)
+        );
+        if (idx >= 0) targetIndex = idx;
+      }
+      setBackgroundImageByIndex(targetIndex);
       isRestoringBackgroundState = false;
       return backgroundImages.length > 0;
     }
@@ -2127,19 +2320,30 @@
           body: JSON.stringify({ prompt })
         });
 
-        const payload = await response.json();
+        const payload = await response.json().catch(() => ({}));
         if (!response.ok) {
+          if (response.status === 401) {
+            throw new Error("Sign in required. Open login.html, sign in, then try again.");
+          }
+          if (response.status === 403) {
+            throw new Error(
+              "Pro is required for AI backgrounds. Ask a grown-up about Pro — or on your own server set ENTITLEMENTS_RELAXED=1 in api/.env."
+            );
+          }
           throw new Error(payload.error || `Background generation failed (${response.status})`);
         }
 
-        const item = {
+        const item = normalizeBackgroundLibraryItem({
           name: payload.name || `AI Background ${backgroundImages.length + 1}`,
-          url: payload.url
-        };
+          url: payload.url,
+          fileName: payload.fileName
+        });
+        if (!item?.url) throw new Error("Background generation returned no URL.");
         backgroundImages.push(item);
         setBackgroundImageByIndex(backgroundImages.length - 1);
-        backgroundStatus.textContent = `Generated "${item.name}" and added it to your background list.`;
         await fetchBackgroundLibraryFromServer();
+        saveBackgroundState();
+        backgroundStatus.textContent = `Generated "${item.name}" — saved to your stage and background list.`;
         return { ok: true, name: item.name };
       } catch (error) {
         backgroundStatus.textContent = error.message || "Could not generate background.";

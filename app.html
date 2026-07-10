@@ -3,10 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Playground — Live lipsync</title>
+  <title>Qanvaz — Live lipsync</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<script src="js/story-api-root.js"></script>
+<script src="js/web-config-bootstrap.js"></script>
 <script type="module" src="auth-gate.js"></script>
 <!--
 WALK CYCLE REMOVED
@@ -48,9 +51,11 @@ Detect the full-body sprite components, then bottom-center anchor them into a sh
 
   <header class="topbar app-topbar" role="banner">
     <div class="app-topbar-actions">
-      <button id="micButton">Start mic</button>
-      <button id="askTutorButton" class="ask-toggle" type="button" aria-pressed="false">Ask: Off</button>
+      <button id="micButton" title="Turn on your microphone so characters move their mouths with your voice">Start mic</button>
+      <button id="askTutorButton" class="ask-toggle" type="button" aria-pressed="false" title="Ask a question out loud — pick a character first">Ask: Off</button>
+      <a class="secondary-btn gallery-topbar-link" href="lessons.html">Lessons</a>
       <a class="secondary-btn gallery-topbar-link" href="gallery.html">Gallery</a>
+      <button id="kidsTipsBtn" class="secondary-btn kids-tips-btn" type="button" title="Show tips and how to play">Tips</button>
       <button id="buyAccessBtn" class="secondary-btn buy-access-btn" type="button" hidden>
         Buy Pro $29.99
       </button>
@@ -60,14 +65,14 @@ Detect the full-body sprite components, then bottom-center anchor them into a sh
         class="secondary-btn app-logout-btn"
         type="button"
         hidden
-        aria-label="Log out of AI Playground"
+        aria-label="Log out of Qanvaz"
       >
         Log out
       </button>
     </div>
     <div class="status app-topbar-status">
-      <strong id="statusTitle">Tap Start mic, then hover a character</strong>
-      <span id="statusText">Click a character to select it for moving and scaling. Hover over any character to make it lip-sync.</span>
+      <strong id="statusTitle">New here? Tap Tips for help</strong>
+      <span id="statusText">Tap Start mic, then move your mouse over a character to make their mouth move with your voice.</span>
     </div>
     <div class="meter app-topbar-meter" aria-label="voice volume meter">
       <div class="meter-fill" id="meterFill"></div>
@@ -141,22 +146,22 @@ Detect the full-body sprite components, then bottom-center anchor them into a sh
 
   <div class="cards-layer app-workbench" aria-label="Controls">
     <nav class="app-rail" aria-label="Tool sections" role="tablist">
-      <a href="#panel-recording" class="app-rail-link" title="Recording" role="tab" aria-controls="panel-recording" id="tab-recording" aria-selected="true">
+      <a href="#panel-recording" class="app-rail-link" title="Record a video" aria-label="Record a video" role="tab" aria-controls="panel-recording" id="tab-recording" aria-selected="true">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg>
       </a>
-      <a href="#panel-props" class="app-rail-link" title="Scene props" role="tab" id="tab-props" aria-controls="panel-props" aria-selected="false">
+      <a href="#panel-props" class="app-rail-link" title="Add props" aria-label="Add props" role="tab" id="tab-props" aria-controls="panel-props" aria-selected="false">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 7h4v4H4V7zm6 0h10v4H10V7zM4 13h4v4H4v-4zm6 0h10v4H10v-4z"/></svg>
       </a>
-      <a href="#panel-story" class="app-rail-link" title="AI Story" role="tab" id="tab-story" aria-controls="panel-story" aria-selected="false">
+      <a href="#panel-story" class="app-rail-link" title="Play a story" aria-label="Play a story" role="tab" id="tab-story" aria-controls="panel-story" aria-selected="false">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6 4h12a2 2 0 012 2v14l-4-2-4 2-4-2-4 2V6a2 2 0 012-2zm2 2v11l2 .88 2-.88V6H8z"/></svg>
       </a>
-      <a href="#panel-characters" class="app-rail-link" title="Characters" role="tab" id="tab-characters" aria-controls="panel-characters" aria-selected="false">
+      <a href="#panel-characters" class="app-rail-link" title="Pick characters" aria-label="Pick characters" role="tab" id="tab-characters" aria-controls="panel-characters" aria-selected="false">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
       </a>
-      <a href="#panel-backgrounds" class="app-rail-link" title="Backgrounds" role="tab" id="tab-backgrounds" aria-controls="panel-backgrounds" aria-selected="false">
+      <a href="#panel-backgrounds" class="app-rail-link" title="Change background" aria-label="Change background" role="tab" id="tab-backgrounds" aria-controls="panel-backgrounds" aria-selected="false">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
       </a>
-      <a href="#panel-chat" class="app-rail-link" title="Character chat" role="tab" id="tab-chat" aria-controls="panel-chat" aria-selected="false">
+      <a href="#panel-chat" class="app-rail-link" title="Chat with characters" aria-label="Chat with characters" role="tab" id="tab-chat" aria-controls="panel-chat" aria-selected="false">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
       </a>
     </nav>
@@ -164,6 +169,7 @@ Detect the full-body sprite components, then bottom-center anchor them into a sh
     <div class="panel-column panel-column-unified app-panel-scroll app-panel-tabbed" aria-label="Tool panels">
     <section id="panel-recording" class="tool-card ui-card card-recording is-tab-panel-active" role="tabpanel" aria-labelledby="tab-recording">
       <strong>Recording</strong>
+      <p class="kids-panel-tip">📹 Record your cartoon like a movie! Tap the red circle to start, then Stop when you are done.</p>
       <div class="control-row">
         <button type="button" id="startRecordBtn" class="secondary record-icon-btn record-icon-btn--start" aria-label="Record" title="Record">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>
@@ -185,6 +191,7 @@ Detect the full-body sprite components, then bottom-center anchor them into a sh
 
     <section id="panel-props" class="tool-card ui-card card-props" role="tabpanel" aria-labelledby="tab-props">
       <strong>Scene props</strong>
+      <p class="kids-panel-tip">🎁 Type what you want (like a soccer ball), tap Generate, then tap the picture to put it on stage. Generating new props needs a grown-up to add an OpenAI key in <a href="settings.html">Settings</a>.</p>
       <label for="generatePropPrompt">Prop prompt (transparent PNG)</label>
       <textarea id="generatePropPrompt" rows="5" placeholder="Wooden park bench, picnic basket, simple cartoon prop"></textarea>
       <div class="control-row">
@@ -199,7 +206,7 @@ Detect the full-body sprite components, then bottom-center anchor them into a sh
         <div class="gen-progress-track" aria-hidden="true"><div class="gen-progress-bar"></div></div>
       </div>
       <div class="prop-gallery-panel" aria-label="Prop gallery">
-        <div class="subtle prop-gallery-hint">Prop gallery — tap a thumbnail to show or hide it on the stage (like characters).</div>
+        <div class="subtle prop-gallery-hint">Tap a picture to show or hide it on stage — just like characters.</div>
         <div class="roster-scroll roster-scroll--props">
           <div class="character-roster-grid prop-roster-grid" id="propRosterGrid"></div>
         </div>
@@ -254,8 +261,9 @@ Detect the full-body sprite components, then bottom-center anchor them into a sh
 
     <section id="panel-story" class="tool-card ui-card card-story" role="tabpanel" aria-labelledby="tab-story">
       <strong>AI Story</strong>
-      <div class="note" id="storyHelp">Run <code>npm run story-server</code>. Cloud: OpenAI key in Settings. Offline: Settings → Offline AI + Ollama (e.g. <code>gemma2:2b</code>). Local Whisper + Kokoro TTS; image generation still uses OpenAI if enabled.</div>
-      <input type="hidden" id="storyApiBase" value="http://localhost:3847" />
+      <p class="kids-panel-tip">📖 Write a short story idea and tap Play story — characters will act it out for you! AI stories need a grown-up to add an OpenAI key in <a href="settings.html">Settings</a>.</p>
+      <div class="note" id="storyHelp">Type your idea below, then tap Play story. Characters take turns talking!</div>
+      <input type="hidden" id="storyApiBase" value="" />
       <label for="storyPrompt">Story prompt</label>
       <textarea id="storyPrompt" rows="2" placeholder="A picnic, a storm, and a mystery sound from the bushes."></textarea>
       <div class="control-row">
@@ -267,6 +275,7 @@ Detect the full-body sprite components, then bottom-center anchor them into a sh
 
     <section id="panel-characters" class="tool-card ui-card card-characters" role="tabpanel" aria-labelledby="tab-characters">
       <strong>Characters</strong>
+      <p class="kids-panel-tip">🧑 Tap a face to show or hide a friend. Click one on stage to move them. Use + and − to change size.</p>
       <label for="characterScaleSlider">Character scale</label>
       <div class="subtle" id="scaleTargetLabel">Selected character: Milo</div>
       <div class="control-row">
@@ -286,6 +295,7 @@ Detect the full-body sprite components, then bottom-center anchor them into a sh
 
     <section id="panel-backgrounds" class="tool-card ui-card card-backgrounds" role="tabpanel" aria-labelledby="tab-backgrounds">
       <strong>Backgrounds</strong>
+      <p class="kids-panel-tip">🖼️ Tap a picture to change the scene. Upload your own photo or tap Generate to make a new one. New AI backgrounds need a grown-up to add an OpenAI key in <a href="settings.html">Settings</a>.</p>
       <label for="backgroundFileInput">Background images</label>
       <div class="control-row">
         <input id="backgroundFileInput" type="file" accept="image/*" multiple>
@@ -320,11 +330,12 @@ Detect the full-body sprite components, then bottom-center anchor them into a sh
     <div id="panel-chat" class="tool-card ui-card hint hint-chat" role="tabpanel" aria-labelledby="tab-chat">
       <div class="chat-panel-head">
         <strong class="chat-panel-title">Character Chat</strong>
-        <button type="button" id="chatClearHistoryBtn" class="secondary" title="Delete all saved messages from the story server database (data/settings.sqlite)">Clear chat history</button>
+        <button type="button" id="chatClearHistoryBtn" class="secondary" title="Clear saved chat messages">Clear chat</button>
       </div>
+      <p class="kids-panel-tip kids-panel-tip--chat">💬 Type a question for the characters. Try: Milo, what is AI? Tap Feeling lucky for a surprise!</p>
       <div id="chatLog" class="chat-log" role="log" aria-label="Chat transcript"></div>
       <div class="chat-composer">
-        <textarea id="chatInput" rows="2" placeholder="Ask a question (for example: Milo, explain gravity simply)."></textarea>
+        <textarea id="chatInput" rows="2" placeholder="Ask a question (for example: Milo, what is gravity?)"></textarea>
         <div class="control-row">
           <button type="button" id="chatFeelingLuckyBtn" class="secondary" title="Generate a mini-lesson and fill the box with a prompt to try">Feeling lucky</button>
           <button type="button" id="chatSendBtn">Send</button>
@@ -344,7 +355,7 @@ Detect the full-body sprite components, then bottom-center anchor them into a sh
   </div>
 
   <footer class="app-bottombar" role="contentinfo">
-    <span class="app-bottombar-hint">Hover characters for lip-sync · Click to select · Drag to move</span>
+    <span class="app-bottombar-hint">Move mouse over characters to talk · Click to pick · Drag to move · Tap Tips anytime</span>
     <span class="app-bottombar-badge" aria-hidden="true">Stage 960 × 540</span>
   </footer>
 
@@ -436,6 +447,7 @@ Detect the full-body sprite components, then bottom-center anchor them into a sh
   <script src="video-gallery-store.js"></script>
   
   <script src="js/app-stage.js"></script>
+  <script src="js/kids-onboarding.js"></script>
 
   <script src="storyMode.js"></script>
   <script src="characterChatMode.js"></script>

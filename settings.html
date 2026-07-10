@@ -3,197 +3,567 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Playground — Settings</title>
+  <title>Qanvaz — Settings</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <style>
-    :root { color-scheme: light; }
+    :root {
+      color-scheme: light;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: rgba(148, 163, 184, 0.35);
+      --panel: rgba(255, 255, 255, 0.94);
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --ok: #166534;
+      --err: #b91c1c;
+      --nav-w: 220px;
+    }
     * { box-sizing: border-box; }
-    body {
+    body.settings-page {
       margin: 0;
       min-height: 100vh;
       font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif;
-      color: #0f172a;
+      color: var(--ink);
       background: linear-gradient(135deg, #f8fbff, #dbeafe);
+    }
+    .settings-topbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .settings-back {
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .settings-topbar-title {
+      flex: 1;
+      min-width: 0;
+    }
+    .settings-topbar-title h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      line-height: 1.2;
+    }
+    .settings-topbar-title p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .settings-shell {
       display: grid;
-      place-items: center;
-      padding: 20px;
+      grid-template-columns: var(--nav-w) minmax(0, 1fr);
+      gap: 0;
+      max-width: 1100px;
+      margin: 0 auto;
+      min-height: calc(100vh - 62px);
     }
-    .card {
-      width: min(560px, 100%);
+    .settings-nav {
+      padding: 16px 12px 24px;
+      border-right: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.45);
+    }
+    .settings-nav-label {
+      margin: 0 10px 8px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .settings-nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      margin-bottom: 4px;
+      padding: 10px 12px;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .settings-nav-link:hover {
+      background: rgba(255, 255, 255, 0.75);
+    }
+    .settings-nav-link.is-active {
+      background: var(--panel);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      color: var(--accent);
+    }
+    .settings-nav-icon {
+      width: 1.35rem;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .settings-main {
+      padding: 20px 24px 28px;
+      overflow: auto;
+    }
+    .settings-section[hidden] {
+      display: none !important;
+    }
+    .settings-section-head {
+      margin-bottom: 18px;
+    }
+    .settings-section-head h2 {
+      margin: 0 0 6px;
+      font-size: 1.25rem;
+    }
+    .settings-section-head p {
+      margin: 0;
+      max-width: 52rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+    .settings-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
       border-radius: 16px;
-      background: rgba(255,255,255,.92);
-      border: 1px solid rgba(148,163,184,.25);
-      box-shadow: 0 18px 50px rgba(15,23,42,.12);
       padding: 18px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      margin-bottom: 14px;
     }
-    h1 {
-      margin: 0 0 10px;
-      font-size: 1.2rem;
+    .settings-card-title {
+      margin: 0 0 12px;
+      font-size: 0.95rem;
+      font-weight: 800;
     }
-    p {
-      margin: 0 0 14px;
-      color: #475569;
-      font-size: .92rem;
-      line-height: 1.4;
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 16px;
     }
-    label {
+    .settings-grid .span-full {
+      grid-column: 1 / -1;
+    }
+    .field label {
       display: block;
-      font-size: .86rem;
+      font-size: 0.82rem;
       font-weight: 700;
       color: #334155;
       margin-bottom: 6px;
     }
-    input, select {
+    .field-hint {
+      margin: -2px 0 8px;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+    .field-hint code {
+      font-size: 0.92em;
+    }
+    input, select, textarea {
       width: 100%;
-      border: 1px solid rgba(15,23,42,.2);
+      border: 1px solid rgba(15, 23, 42, 0.18);
       border-radius: 10px;
       padding: 10px 12px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: .9rem;
+      font-size: 0.88rem;
+      background: #fff;
+    }
+    input[type="number"] {
+      max-width: 120px;
     }
     .actions {
-      margin-top: 12px;
+      margin-top: 14px;
       display: flex;
       gap: 8px;
       justify-content: flex-end;
+      flex-wrap: wrap;
     }
-    button {
+    .btn {
       border: 0;
       border-radius: 10px;
-      padding: 9px 12px;
+      padding: 9px 14px;
       font-weight: 700;
+      font-size: 0.88rem;
       cursor: pointer;
     }
-    #saveBtn {
-      background: #2563eb;
+    .btn-primary {
+      background: var(--accent);
       color: #fff;
     }
-    #reloadBtn {
-      background: rgba(15,23,42,.08);
-      color: #0f172a;
+    .btn-secondary {
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--ink);
     }
-    .status {
-      margin-top: 10px;
-      min-height: 20px;
-      font-size: .88rem;
-      color: #475569;
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
-    .status.ok { color: #166534; }
-    .status.error { color: #b91c1c; }
+    .api-key-howto {
+      margin: 0 0 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(254, 243, 199, 0.65);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: #78350f;
+    }
+    .api-key-howto summary {
+      cursor: pointer;
+      font-weight: 800;
+      color: #92400e;
+    }
+    .api-key-howto ol {
+      margin: 10px 0 8px;
+      padding-left: 1.25rem;
+    }
+    .api-key-howto li { margin-bottom: 6px; }
+    .api-key-howto a {
+      color: #1d4ed8;
+      font-weight: 700;
+    }
+    .api-key-howto p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: #92400e;
+    }
+    .key-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .key-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--muted);
+    }
+    .key-badge.is-set {
+      background: rgba(22, 101, 52, 0.12);
+      color: var(--ok);
+    }
+    .key-badge.is-missing {
+      background: rgba(185, 28, 28, 0.08);
+      color: #9f1239;
+    }
+    #localLlmStatusPre {
+      font-size: 0.76rem;
+      margin: 10px 0 0;
+      padding: 10px;
+      background: rgba(15, 23, 42, 0.06);
+      border-radius: 10px;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .settings-status-bar {
+      position: sticky;
+      bottom: 0;
+      margin-top: 8px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--line);
+      font-size: 0.88rem;
+      color: var(--muted);
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+    }
+    .settings-status-bar.ok { color: var(--ok); }
+    .settings-status-bar.error { color: var(--err); }
+    @media (max-width: 860px) {
+      .settings-shell {
+        grid-template-columns: 1fr;
+      }
+      .settings-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 12px;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        position: sticky;
+        top: 62px;
+        z-index: 9;
+      }
+      .settings-nav-label { display: none; }
+      .settings-nav-link {
+        width: auto;
+        margin: 0;
+        padding: 8px 12px;
+        font-size: 0.82rem;
+      }
+      .settings-main {
+        padding: 16px;
+      }
+      .settings-grid {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
-<body>
-  <main class="card">
-    <h1>Settings</h1>
-    <p>API keys, story server URL, learner age, and AI options are stored in <code>data/settings.sqlite</code>. The main stage reads the story URL from browser storage after you save here (refresh the stage tab if it was already open).</p>
-    <label for="openaiApiKey">OpenAI API key</label>
-    <p style="font-size: .82rem; margin-top: 0;">Used for the <strong>OpenAI</strong> LLM provider, OpenAI TTS, cloud Whisper (speech-to-text), and image generation. Not required if you use OpenRouter for chat and Kokoro for speech—except Whisper and images still need OpenAI when you are in <strong>Cloud</strong> mode.</p>
-    <input id="openaiApiKey" type="password" autocomplete="off" placeholder="sk-..." />
-    <div class="actions">
-      <button id="reloadBtn" type="button">Refresh</button>
-      <button id="saveBtn" type="button">Save OpenAI key</button>
+<body class="settings-page">
+  <header class="settings-topbar">
+    <a class="settings-back" href="app.html">← Back to stage</a>
+    <div class="settings-topbar-title">
+      <h1>Settings</h1>
+      <p>Connection, learner age, and AI options for Qanvaz</p>
     </div>
+    <button id="reloadBtn" class="btn btn-secondary" type="button">Refresh</button>
+  </header>
 
-    <h2 style="margin: 20px 0 8px; font-size: 1.05rem;">Cloud LLM &amp; speech</h2>
-    <p style="font-size: .82rem; margin-top: 0;">Choose <strong>OpenRouter</strong> to run chat/story/tutor text through <a href="https://openrouter.ai/" rel="noopener">OpenRouter</a> (any model they support). <strong>Kokoro</strong> runs text-to-speech on the same machine as the story server (no OpenAI TTS charges). Available on all accounts.</p>
-    <label for="llmProviderSelect">Chat / story LLM provider (cloud mode)</label>
-    <select id="llmProviderSelect" aria-label="LLM provider">
-      <option value="openai">OpenAI</option>
-      <option value="openrouter">OpenRouter</option>
-    </select>
-    <label for="openrouterApiKey" style="margin-top: 12px;">OpenRouter API key</label>
-    <input id="openrouterApiKey" type="password" autocomplete="off" placeholder="sk-or-..." />
-    <div class="actions">
-      <button id="saveOpenrouterBtn" type="button">Save OpenRouter key</button>
-    </div>
-    <label for="openrouterModelInput" style="margin-top: 12px;">OpenRouter model id</label>
-    <p style="font-size: .82rem; margin-top: 0;">Example: <code>openai/gpt-4o-mini</code>, <code>meta-llama/llama-3.1-8b-instruct</code>, or another model from OpenRouter.</p>
-    <input id="openrouterModelInput" type="text" autocomplete="off" placeholder="openai/gpt-4o-mini" />
-    <label for="cloudTtsSelect" style="margin-top: 12px;">Cloud mode text-to-speech</label>
-    <select id="cloudTtsSelect" aria-label="Cloud TTS">
-      <option value="openai">OpenAI TTS (needs OpenAI key)</option>
-      <option value="kokoro">Kokoro (local on story server)</option>
-    </select>
-    <div class="actions">
-      <button id="saveCloudAiBtn" type="button">Save LLM &amp; TTS preferences</button>
-    </div>
-    <label for="storyApiBase" style="margin-top: 16px;">Story API base URL</label>
-    <p style="font-size: .82rem; margin-top: 4px;">Origin of the story server only (e.g. <code>http://127.0.0.1:3847</code>) — no <code>/api/...</code> path.</p>
-    <input id="storyApiBase" type="url" autocomplete="off" placeholder="http://127.0.0.1:3847" />
-    <div class="actions">
-      <button id="saveStoryBtn" type="button">Save story URL</button>
-    </div>
+  <div class="settings-shell">
+    <nav class="settings-nav" aria-label="Settings sections">
+      <p class="settings-nav-label">Sections</p>
+      <button type="button" class="settings-nav-link is-active" data-section="section-connection">
+        <span class="settings-nav-icon" aria-hidden="true">🔗</span>
+        Connection
+      </button>
+      <button type="button" class="settings-nav-link" data-section="section-learner">
+        <span class="settings-nav-icon" aria-hidden="true">🎓</span>
+        Learner
+      </button>
+      <button type="button" class="settings-nav-link" data-section="section-cloud">
+        <span class="settings-nav-icon" aria-hidden="true">☁️</span>
+        Cloud AI
+      </button>
+      <button type="button" class="settings-nav-link" data-section="section-offline">
+        <span class="settings-nav-icon" aria-hidden="true">💻</span>
+        Offline AI
+      </button>
+    </nav>
 
-    <h2 style="margin: 20px 0 8px; font-size: 1.05rem;">Learner age</h2>
-    <p style="font-size: .82rem; margin-top: 0;">Characters, story beats, chat, proactive nudges, “Feeling lucky,” and voice tutor replies are phrased for this age (vocabulary and depth). Use 3–100. If nothing is saved yet, the server defaults to <strong>10</strong> until you save.</p>
-    <label for="studentAgeInput">Age (years)</label>
-    <input id="studentAgeInput" type="number" inputmode="numeric" min="3" max="100" step="1" value="10" />
-    <div class="actions">
-      <button id="saveAgeBtn" type="button">Save learner age</button>
-    </div>
+    <main class="settings-main">
+      <!-- Connection -->
+      <section id="section-connection" class="settings-section">
+        <header class="settings-section-head">
+          <h2>Connection</h2>
+          <p>Point the app at your story server. After saving, refresh the main stage tab if it was already open.</p>
+        </header>
+        <div class="settings-card">
+          <h3 class="settings-card-title">Story server URL</h3>
+          <div class="field span-full">
+            <label for="storyApiBase">Story API base URL</label>
+          <p class="field-hint">Host only — for example <code>https://yourdomain.com</code> when nginx proxies <code>/api/</code>, or <code>http://127.0.0.1:3847</code> for local dev. Do not include <code>/api/...</code>.</p>
+          <p id="settingsApiTarget" class="field-hint" aria-live="polite"></p>
+            <input id="storyApiBase" type="url" autocomplete="off" placeholder="http://127.0.0.1:3847" />
+          </div>
+          <div class="actions">
+            <button id="saveStoryBtn" class="btn btn-primary" type="button">Save story URL</button>
+          </div>
+        </div>
+        <p class="field-hint">Settings are stored in <code>data/settings.sqlite</code> on the story server.</p>
+      </section>
 
-    <h2 style="margin: 20px 0 8px; font-size: 1.05rem;">Offline AI (Whisper + Kokoro + local LLM)</h2>
-    <p style="font-size: .82rem; margin-top: 0;"><strong>Default is On</strong> (offline). Switch to <strong>Off</strong> to use cloud APIs when you have keys configured. When <strong>Offline AI</strong> is <strong>On</strong>, story/chat/tutor/TTS use local models: Whisper tiny, Kokoro, and either <a href="https://ollama.com/" rel="noopener">Ollama</a> or an embedded <strong>.gguf</strong>. Optional env <code>OFFLINE_AI=on</code> forces offline and disables this control until unset.</p>
-    <label for="offlineAiSelect">Offline AI</label>
-    <select id="offlineAiSelect" aria-label="Offline AI on or off">
-      <option value="off">Off — cloud APIs (OpenAI / OpenRouter) when configured</option>
-      <option value="on">On — Whisper + Kokoro + local LLM on this machine</option>
-    </select>
-    <label for="localLlmBackendSelect" style="margin-top: 12px;">Offline text LLM backend</label>
-    <select id="localLlmBackendSelect" aria-label="Offline LLM backend">
-      <option value="ollama">Ollama (HTTP API)</option>
-      <option value="embedded">Embedded GGUF (node-llama-cpp, data/models)</option>
-    </select>
-    <div id="ollamaOptions">
-    <label for="localLlmBase" style="margin-top: 12px;">Ollama URL (host only)</label>
-    <input id="localLlmBase" type="url" autocomplete="off" placeholder="http://127.0.0.1:11434" />
-    <label for="ollamaModelPreset" style="margin-top: 12px;">Ollama model</label>
-    <p style="font-size: .82rem; margin-top: 0;">Choose a common tag or pick <strong>Custom</strong> and enter the exact name from <code>ollama list</code> / <code>ollama pull</code>. Saving the model does not require a subscription.</p>
-    <select id="ollamaModelPreset" aria-label="Ollama model preset">
-      <optgroup label="Popular tags">
-        <option value="gemma2:2b">gemma2:2b</option>
-        <option value="gemma2:9b">gemma2:9b</option>
-        <option value="gemma3:4b">gemma3:4b</option>
-        <option value="llama3.2:3b">llama3.2:3b</option>
-        <option value="llama3.1:8b">llama3.1:8b</option>
-        <option value="phi3:mini">phi3:mini</option>
-        <option value="qwen2.5:7b">qwen2.5:7b</option>
-        <option value="mistral:7b">mistral:7b</option>
-      </optgroup>
-      <option value="__custom__">Custom…</option>
-    </select>
-    <label for="localLlmModel" style="margin-top: 10px;">Model name (custom or override)</label>
-    <input id="localLlmModel" type="text" autocomplete="off" placeholder="gemma2:2b" />
-    <div class="actions">
-      <button id="saveOllamaModelBtn" type="button">Save Ollama model</button>
-    </div>
-    </div>
-    <div id="embeddedOptions" style="display: none; margin-top: 12px;">
-    <label for="localLlmActiveSourceSelect">Which GGUF weights to use</label>
-    <p style="font-size: .82rem; margin-top: 0;"><strong>Bundled</strong> = <code>data/models/bundled.gguf</code> (ship with installer for offline). <strong>Downloaded upgrade</strong> = <code>data/models/upgrade.gguf</code> after you run Download. <strong>Custom</strong> = full path to any .gguf on disk.</p>
-    <select id="localLlmActiveSourceSelect" aria-label="GGUF source">
-      <option value="bundled">Bundled (bundled.gguf)</option>
-      <option value="downloaded">Downloaded upgrade (upgrade.gguf)</option>
-      <option value="custom">Custom file path</option>
-    </select>
-    <label for="localLlmCustomGgufPath" style="margin-top: 10px;">Custom .gguf path (when Custom is selected)</label>
-    <input id="localLlmCustomGgufPath" type="text" autocomplete="off" placeholder="C:\path\to\model.gguf" />
-    <label for="localLlmDownloadUrlInput" style="margin-top: 10px;">Optional: download URL override</label>
-    <p style="font-size: .82rem; margin-top: 0;">Leave empty to use the server env <code>LOCAL_LLM_UPGRADE_URL</code>. HTTPS link to a single .gguf file.</p>
-    <input id="localLlmDownloadUrlInput" type="url" autocomplete="off" placeholder="https://…/model.gguf" />
-    <div class="actions" style="margin-top: 10px;">
-      <button id="downloadUpgradeGgufBtn" type="button">Download upgrade model</button>
-    </div>
-    <pre id="localLlmStatusPre" style="font-size: .78rem; margin-top: 10px; padding: 10px; background: rgba(15,23,42,.06); border-radius: 10px; white-space: pre-wrap; word-break: break-all;">Local GGUF status: (refresh to load)</pre>
-    </div>
-    <div class="actions" style="margin-top: 4px;">
-      <button id="saveOfflineBtn" type="button">Save offline settings</button>
-    </div>
+      <!-- Learner -->
+      <section id="section-learner" class="settings-section" hidden>
+        <header class="settings-section-head">
+          <h2>Learner</h2>
+          <p>Characters, chat, stories, and voice tutor replies are phrased for this age. Default is 10 until you save.</p>
+        </header>
+        <div class="settings-card">
+          <div class="field">
+            <label for="studentAgeInput">Age (years)</label>
+            <p class="field-hint">Whole number from 3 to 100.</p>
+            <input id="studentAgeInput" type="number" inputmode="numeric" min="3" max="100" step="1" value="10" />
+          </div>
+          <div class="actions">
+            <button id="saveAgeBtn" class="btn btn-primary" type="button">Save learner age</button>
+          </div>
+        </div>
+      </section>
 
-    <div id="status" class="status" aria-live="polite"></div>
-  </main>
+      <!-- Cloud AI -->
+      <section id="section-cloud" class="settings-section" hidden>
+        <header class="settings-section-head">
+          <h2>Cloud AI</h2>
+          <p>API keys and cloud preferences. Turn <strong>Offline AI</strong> off (in the Offline tab) to use these when keys are saved.</p>
+        </header>
+
+        <div class="key-badges" aria-live="polite">
+          <span id="openaiKeyBadge" class="key-badge is-missing">OpenAI: not set</span>
+          <span id="openrouterKeyBadge" class="key-badge is-missing">OpenRouter: not set</span>
+        </div>
+
+        <div class="settings-card">
+          <h3 class="settings-card-title">OpenAI</h3>
+          <p class="field-hint span-full">Used for OpenAI chat, TTS, cloud Whisper, and AI image generation. Required for generated backgrounds and props. On a hosted server you can also set <code>OPENAI_API_KEY</code> in the API <code>.env</code> file instead of saving here.</p>
+          <details class="api-key-howto span-full">
+            <summary>How to get an OpenAI API key (for grown-ups)</summary>
+            <ol>
+              <li>Go to <a href="https://platform.openai.com/" target="_blank" rel="noopener noreferrer">platform.openai.com</a> and sign in, or create an account.</li>
+              <li>Add billing if OpenAI asks — API use is pay-as-you-go. See <a href="https://platform.openai.com/docs/pricing" target="_blank" rel="noopener noreferrer">pricing</a>.</li>
+              <li>Open <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">API keys</a> and click <strong>Create new secret key</strong>.</li>
+              <li>Name it (for example <strong>Qanvaz</strong>), copy the key (starts with <code>sk-</code>), and paste it below.</li>
+              <li>Click <strong>Save OpenAI key</strong>. Keep the key private — never share it online.</li>
+            </ol>
+            <p>Kids: ask a trusted grown-up to do these steps for you.</p>
+          </details>
+          <div class="settings-grid">
+            <div class="field span-full">
+              <label for="openaiApiKey">OpenAI API key</label>
+              <input id="openaiApiKey" type="password" autocomplete="off" placeholder="sk-..." />
+            </div>
+          </div>
+          <div class="actions">
+            <button id="saveBtn" class="btn btn-primary" type="button">Save OpenAI key</button>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h3 class="settings-card-title">Cloud chat &amp; speech</h3>
+          <p class="field-hint">Use <a href="https://openrouter.ai/" rel="noopener">OpenRouter</a> for flexible models, or OpenAI directly. <strong>Kokoro</strong> runs speech on your story server (no OpenAI TTS charges).</p>
+          <div class="settings-grid">
+            <div class="field">
+              <label for="llmProviderSelect">Chat / story provider</label>
+              <select id="llmProviderSelect" aria-label="LLM provider">
+                <option value="openai">OpenAI</option>
+                <option value="openrouter">OpenRouter</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cloudTtsSelect">Text-to-speech</label>
+              <select id="cloudTtsSelect" aria-label="Cloud TTS">
+                <option value="openai">OpenAI TTS (needs OpenAI key)</option>
+                <option value="kokoro">Kokoro (local on story server)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="openrouterApiKey">OpenRouter API key</label>
+              <input id="openrouterApiKey" type="password" autocomplete="off" placeholder="sk-or-..." />
+            </div>
+            <div class="field">
+              <label for="openrouterModelInput">OpenRouter model id</label>
+              <p class="field-hint">Example: <code>openai/gpt-4o-mini</code></p>
+              <input id="openrouterModelInput" type="text" autocomplete="off" placeholder="openai/gpt-4o-mini" />
+            </div>
+          </div>
+          <div class="actions">
+            <button id="saveOpenrouterBtn" class="btn btn-secondary" type="button">Save OpenRouter key</button>
+            <button id="saveCloudAiBtn" class="btn btn-primary" type="button">Save LLM &amp; TTS preferences</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Offline AI -->
+      <section id="section-offline" class="settings-section" hidden>
+        <header class="settings-section-head">
+          <h2>Offline AI</h2>
+          <p><strong>Default is On.</strong> Story, chat, tutor, and speech run locally with Whisper, Kokoro, and Ollama or an embedded <code>.gguf</code>. Switch Off to use cloud APIs when keys are configured.</p>
+        </header>
+
+        <div class="settings-card">
+          <h3 class="settings-card-title">AI mode</h3>
+          <div class="settings-grid">
+            <div class="field span-full">
+              <label for="offlineAiSelect">Offline AI</label>
+              <select id="offlineAiSelect" aria-label="Offline AI on or off">
+                <option value="off">Off — use cloud APIs when configured</option>
+                <option value="on">On — local Whisper + Kokoro + local LLM</option>
+              </select>
+            </div>
+            <div class="field span-full">
+              <label for="localLlmBackendSelect">Offline text LLM backend</label>
+              <select id="localLlmBackendSelect" aria-label="Offline LLM backend">
+                <option value="ollama">Ollama (HTTP API)</option>
+                <option value="embedded">Embedded GGUF (node-llama-cpp)</option>
+              </select>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="saveOfflineBtn" class="btn btn-primary" type="button">Save offline settings</button>
+          </div>
+        </div>
+
+        <div id="ollamaOptions" class="settings-card">
+          <h3 class="settings-card-title">Ollama</h3>
+          <div class="settings-grid">
+            <div class="field">
+              <label for="localLlmBase">Ollama URL</label>
+              <input id="localLlmBase" type="url" autocomplete="off" placeholder="http://127.0.0.1:11434" />
+            </div>
+            <div class="field">
+              <label for="ollamaModelPreset">Model preset</label>
+              <select id="ollamaModelPreset" aria-label="Ollama model preset">
+                <optgroup label="Popular tags">
+                  <option value="gemma2:2b">gemma2:2b</option>
+                  <option value="gemma2:9b">gemma2:9b</option>
+                  <option value="gemma3:4b">gemma3:4b</option>
+                  <option value="llama3.2:3b">llama3.2:3b</option>
+                  <option value="llama3.1:8b">llama3.1:8b</option>
+                  <option value="phi3:mini">phi3:mini</option>
+                  <option value="qwen2.5:7b">qwen2.5:7b</option>
+                  <option value="mistral:7b">mistral:7b</option>
+                </optgroup>
+                <option value="__custom__">Custom…</option>
+              </select>
+            </div>
+            <div class="field span-full">
+              <label for="localLlmModel">Model name</label>
+              <p class="field-hint">Exact tag from <code>ollama list</code> / <code>ollama pull</code>.</p>
+              <input id="localLlmModel" type="text" autocomplete="off" placeholder="gemma2:2b" />
+            </div>
+          </div>
+          <div class="actions">
+            <button id="saveOllamaModelBtn" class="btn btn-primary" type="button">Save Ollama model</button>
+          </div>
+        </div>
+
+        <div id="embeddedOptions" class="settings-card" style="display: none;">
+          <h3 class="settings-card-title">Embedded GGUF</h3>
+          <div class="settings-grid">
+            <div class="field span-full">
+              <label for="localLlmActiveSourceSelect">Weights source</label>
+              <p class="field-hint"><strong>Bundled</strong> = <code>data/models/bundled.gguf</code>. <strong>Downloaded</strong> = <code>upgrade.gguf</code>. <strong>Custom</strong> = any path on disk.</p>
+              <select id="localLlmActiveSourceSelect" aria-label="GGUF source">
+                <option value="bundled">Bundled (bundled.gguf)</option>
+                <option value="downloaded">Downloaded upgrade (upgrade.gguf)</option>
+                <option value="custom">Custom file path</option>
+              </select>
+            </div>
+            <div class="field span-full">
+              <label for="localLlmCustomGgufPath">Custom .gguf path</label>
+              <input id="localLlmCustomGgufPath" type="text" autocomplete="off" placeholder="C:\path\to\model.gguf" />
+            </div>
+            <div class="field span-full">
+              <label for="localLlmDownloadUrlInput">Download URL override (optional)</label>
+              <p class="field-hint">HTTPS link to a single .gguf file, or leave empty for server env <code>LOCAL_LLM_UPGRADE_URL</code>.</p>
+              <input id="localLlmDownloadUrlInput" type="url" autocomplete="off" placeholder="https://…/model.gguf" />
+            </div>
+          </div>
+          <div class="actions">
+            <button id="downloadUpgradeGgufBtn" class="btn btn-secondary" type="button">Download upgrade model</button>
+          </div>
+          <pre id="localLlmStatusPre">Local GGUF status: (refresh to load)</pre>
+        </div>
+      </section>
+
+      <div id="status" class="settings-status-bar" aria-live="polite">Checking server…</div>
+    </main>
+  </div>
+
+  <script src="js/story-api-root.js"></script>
+  <script src="js/web-config-bootstrap.js"></script>
   <script type="module" src="auth-gate.js"></script>
   <script>
-    const apiRoot = "http://127.0.0.1:3847";
+    const apiRoot = () =>
+      window.QanvazStoryApi?.resolveStoryApiRoot?.() || "http://127.0.0.1:3847";
     const STORY_API_LS = "toonStoryApiBase";
     const statusEl = document.getElementById("status");
     const keyInput = document.getElementById("openaiApiKey");
@@ -223,11 +593,66 @@
     const cloudTtsSelect = document.getElementById("cloudTtsSelect");
     const saveOpenrouterBtn = document.getElementById("saveOpenrouterBtn");
     const saveCloudAiBtn = document.getElementById("saveCloudAiBtn");
+    const openaiKeyBadge = document.getElementById("openaiKeyBadge");
+    const openrouterKeyBadge = document.getElementById("openrouterKeyBadge");
+    const settingsApiTarget = document.getElementById("settingsApiTarget");
     let proAccessActive = false;
+
+    function updateApiTargetLabel() {
+      if (!settingsApiTarget) return;
+      settingsApiTarget.textContent = `Settings requests go to: ${apiRoot()}`;
+    }
+
+    function apiErrorMessage(r, data, fallback) {
+      if (r.status === 401) {
+        return "Sign in required. Open login.html, sign in, then try saving again.";
+      }
+      return data?.error || fallback || `HTTP ${r.status}`;
+    }
 
     function setStatus(text, type = "") {
       statusEl.textContent = text;
-      statusEl.className = `status ${type}`.trim();
+      statusEl.className = `settings-status-bar ${type}`.trim();
+    }
+
+    function updateKeyBadges(openaiHas, openrouterHas) {
+      if (openaiKeyBadge) {
+        openaiKeyBadge.textContent = openaiHas ? "OpenAI: saved" : "OpenAI: not set";
+        openaiKeyBadge.className = `key-badge ${openaiHas ? "is-set" : "is-missing"}`;
+      }
+      if (openrouterKeyBadge) {
+        openrouterKeyBadge.textContent = openrouterHas ? "OpenRouter: saved" : "OpenRouter: not set";
+        openrouterKeyBadge.className = `key-badge ${openrouterHas ? "is-set" : "is-missing"}`;
+      }
+    }
+
+    function initSettingsNav() {
+      const links = document.querySelectorAll(".settings-nav-link");
+      const sections = document.querySelectorAll(".settings-section");
+      function show(sectionId) {
+        sections.forEach(function (section) {
+          section.hidden = section.id !== sectionId;
+        });
+        links.forEach(function (link) {
+          link.classList.toggle("is-active", link.dataset.section === sectionId);
+        });
+        try {
+          history.replaceState(null, "", `#${sectionId.replace("section-", "")}`);
+        } catch (_) {}
+      }
+      links.forEach(function (link) {
+        link.addEventListener("click", function () {
+          show(link.dataset.section);
+        });
+      });
+      const hash = (location.hash || "").replace(/^#/, "");
+      const map = {
+        connection: "section-connection",
+        learner: "section-learner",
+        cloud: "section-cloud",
+        offline: "section-offline",
+      };
+      show(map[hash] || "section-connection");
     }
 
     function normalizeStoryRoot(raw) {
@@ -261,7 +686,6 @@
 
     function applyProLocks(active) {
       proAccessActive = Boolean(active);
-      // Offline AI On/Off + Save offline settings: available to all (switch cloud vs local).
       if (localLlmBase) localLlmBase.disabled = !proAccessActive;
       if (localLlmBackendSelect) localLlmBackendSelect.disabled = !proAccessActive;
       if (localLlmActiveSourceSelect) localLlmActiveSourceSelect.disabled = !proAccessActive;
@@ -291,7 +715,7 @@
     async function refreshLocalLlmStatus() {
       if (!localLlmStatusPre) return;
       try {
-        const r = await authFetch(`${apiRoot}/api/local-llm/status`);
+        const r = await authFetch(`${apiRoot()}/api/local-llm/status`);
         const d = await r.json();
         if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
         const lines = [
@@ -322,7 +746,7 @@
 
     async function loadEntitlement() {
       try {
-        const r = await authFetch(`${apiRoot}/api/entitlements/me`);
+        const r = await authFetch(`${apiRoot()}/api/entitlements/me`);
         const data = await r.json();
         if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
         applyProLocks(Boolean(data.active));
@@ -332,16 +756,20 @@
     }
 
     async function loadState() {
+      updateApiTargetLabel();
+      if (window.QanvazStoryApi?.hydrateStoryApiBaseInput) {
+        window.QanvazStoryApi.hydrateStoryApiBaseInput();
+      }
       setStatus("Checking server...");
       try {
         const [rKey, rStory, rLocal, rAge, rCloudAi, rOrKey, rOllamaModel] = await Promise.all([
-          authFetch(`${apiRoot}/api/settings/openai-key`),
-          authFetch(`${apiRoot}/api/settings/story-api-base`),
-          authFetch(`${apiRoot}/api/settings/local-ai`),
-          authFetch(`${apiRoot}/api/settings/student-age`),
-          authFetch(`${apiRoot}/api/settings/cloud-ai`),
-          authFetch(`${apiRoot}/api/settings/openrouter-key`),
-          authFetch(`${apiRoot}/api/settings/ollama-model`)
+          authFetch(`${apiRoot()}/api/settings/openai-key`),
+          authFetch(`${apiRoot()}/api/settings/story-api-base`),
+          authFetch(`${apiRoot()}/api/settings/local-ai`),
+          authFetch(`${apiRoot()}/api/settings/student-age`),
+          authFetch(`${apiRoot()}/api/settings/cloud-ai`),
+          authFetch(`${apiRoot()}/api/settings/openrouter-key`),
+          authFetch(`${apiRoot()}/api/settings/ollama-model`)
         ]);
         const keyData = await rKey.json();
         if (!rKey.ok) throw new Error(keyData.error || `HTTP ${rKey.status}`);
@@ -357,8 +785,12 @@
             storyUrl = "";
           }
         }
-        storyUrl = normalizeStoryRoot(storyUrl || "http://127.0.0.1:3847");
+        storyUrl = normalizeStoryRoot(storyUrl || apiRoot());
         if (storyApiInput) storyApiInput.value = storyUrl;
+        if (window.QanvazStoryApi?.persistStoryApiRoot) {
+          window.QanvazStoryApi.persistStoryApiRoot(storyUrl);
+        }
+        updateApiTargetLabel();
         let localData = null;
         if (rLocal.ok) {
           localData = await rLocal.json();
@@ -416,6 +848,7 @@
         if (rOrKey.ok) {
           orKeyData = await rOrKey.json();
         }
+        updateKeyBadges(Boolean(keyData.hasKey), Boolean(orKeyData.hasKey));
         await refreshLocalLlmStatus();
 
         if (offlineAiSelect && localData) {
@@ -426,9 +859,7 @@
         }
 
         const localHint = localData?.offlineAiEnforcedByEnv ? " Env forces offline mode." : "";
-        const openaiHint = keyData.hasKey
-          ? "OpenAI key on file."
-          : "No OpenAI key saved.";
+        const openaiHint = keyData.hasKey ? "OpenAI key on file." : "No OpenAI key saved.";
         const orHint = orKeyData.hasKey ? " OpenRouter key on file." : " No OpenRouter key saved.";
         setStatus(`${openaiHint}${orHint}${localHint}`, keyData.hasKey || orKeyData.hasKey ? "ok" : "");
       } catch (error) {
@@ -445,15 +876,16 @@
       saveBtn.disabled = true;
       setStatus("Saving...");
       try {
-        const r = await authFetch(`${apiRoot}/api/settings/openai-key`, {
+        const r = await authFetch(`${apiRoot()}/api/settings/openai-key`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ openaiApiKey })
         });
         const data = await r.json();
-        if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+        if (!r.ok) throw new Error(apiErrorMessage(r, data, "Could not save OpenAI key"));
         keyInput.value = "";
-        setStatus("OpenAI key saved.", "ok");
+        updateKeyBadges(true, openrouterKeyBadge?.classList.contains("is-set"));
+        setStatus("OpenAI key saved on the story server.", "ok");
       } catch (error) {
         setStatus(`Save failed: ${error.message}`, "error");
       } finally {
@@ -470,15 +902,16 @@
       saveOpenrouterBtn.disabled = true;
       setStatus("Saving OpenRouter key...");
       try {
-        const r = await authFetch(`${apiRoot}/api/settings/openrouter-key`, {
+        const r = await authFetch(`${apiRoot()}/api/settings/openrouter-key`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ openrouterApiKey })
         });
         const data = await r.json();
-        if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+        if (!r.ok) throw new Error(apiErrorMessage(r, data, "Could not save OpenRouter key"));
         openrouterApiKeyInput.value = "";
-        setStatus("OpenRouter key saved.", "ok");
+        updateKeyBadges(openaiKeyBadge?.classList.contains("is-set"), true);
+        setStatus("OpenRouter key saved on the story server.", "ok");
       } catch (error) {
         setStatus(`OpenRouter save failed: ${error.message}`, "error");
       } finally {
@@ -490,7 +923,7 @@
       saveCloudAiBtn.disabled = true;
       setStatus("Saving LLM & TTS preferences...");
       try {
-        const r = await authFetch(`${apiRoot}/api/settings/cloud-ai`, {
+        const r = await authFetch(`${apiRoot()}/api/settings/cloud-ai`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -500,7 +933,7 @@
           })
         });
         const data = await r.json();
-        if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+        if (!r.ok) throw new Error(apiErrorMessage(r, data, "Could not save preferences"));
         if (llmProviderSelect) llmProviderSelect.value = data.llmProvider === "openrouter" ? "openrouter" : "openai";
         if (openrouterModelInput) openrouterModelInput.value = data.openrouterModel || "";
         if (cloudTtsSelect) cloudTtsSelect.value = data.cloudTtsBackend === "kokoro" ? "kokoro" : "openai";
@@ -517,7 +950,7 @@
       saveStoryBtn.disabled = true;
       setStatus("Saving story URL...");
       try {
-        const r = await authFetch(`${apiRoot}/api/settings/story-api-base`, {
+        const r = await authFetch(`${apiRoot()}/api/settings/story-api-base`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ storyApiBase })
@@ -529,6 +962,10 @@
         try {
           localStorage.setItem(STORY_API_LS, saved);
         } catch (_) {}
+        if (window.QanvazStoryApi?.persistStoryApiRoot) {
+          window.QanvazStoryApi.persistStoryApiRoot(saved);
+        }
+        updateApiTargetLabel();
         setStatus("Story API URL saved. Reload the main stage tab to pick it up.", "ok");
       } catch (error) {
         setStatus(`Save story URL failed: ${error.message}`, "error");
@@ -547,7 +984,7 @@
       saveAgeBtn.disabled = true;
       setStatus("Saving learner age...");
       try {
-        const r = await authFetch(`${apiRoot}/api/settings/student-age`, {
+        const r = await authFetch(`${apiRoot()}/api/settings/student-age`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ studentAge: n })
@@ -572,7 +1009,7 @@
       saveOllamaModelBtn.disabled = true;
       setStatus("Saving Ollama model...");
       try {
-        const r = await authFetch(`${apiRoot}/api/settings/ollama-model`, {
+        const r = await authFetch(`${apiRoot()}/api/settings/ollama-model`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ localLlmModel: model })
@@ -593,7 +1030,7 @@
       saveOfflineBtn.disabled = true;
       setStatus("Saving offline settings...");
       try {
-        const r = await authFetch(`${apiRoot}/api/settings/local-ai`, {
+        const r = await authFetch(`${apiRoot()}/api/settings/local-ai`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -651,7 +1088,7 @@
       try {
         const url = String(localLlmDownloadUrlInput?.value || "").trim();
         const body = url ? { url } : {};
-        const r = await authFetch(`${apiRoot}/api/local-llm/download`, {
+        const r = await authFetch(`${apiRoot()}/api/local-llm/download`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body)
@@ -667,6 +1104,7 @@
       }
     }
 
+    initSettingsNav();
     reloadBtn.addEventListener("click", loadState);
     saveBtn.addEventListener("click", saveKey);
     saveOpenrouterBtn.addEventListener("click", saveOpenrouterKey);

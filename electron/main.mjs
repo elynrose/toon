@@ -98,6 +98,10 @@ async function startStoryServer() {
   if (storyServerStartPromise) return storyServerStartPromise;
   process.env.STORY_SERVER_EMBED = "1";
   process.env.STORY_SERVER_PORT = String(storyPort);
+  process.env.TOON_PACKAGED = app.isPackaged ? "1" : "0";
+  if (app.isPackaged && !process.env.NODE_ENV) {
+    process.env.NODE_ENV = "production";
+  }
   const storyPath = path.join(projectRoot, "server", "story-server.mjs");
   const href = pathToFileURL(storyPath).href;
   storyServerStartPromise = (async () => {
@@ -143,7 +147,7 @@ app.whenReady().then(async () => {
   try {
     await createMainWindow();
   } catch (error) {
-    await dialog.showErrorBox("Failed to launch AI Playground", String(error));
+    await dialog.showErrorBox("Failed to launch Qanvaz", String(error));
     app.quit();
     return;
   }

@@ -1,0 +1,1605 @@
+{
+  "version": 1,
+  "lessons": [
+    {
+      "id": "milo-01-what-is-ai",
+      "title": "What is AI? (And what isn't)",
+      "characterKey": "milo",
+      "level": "intro",
+      "tags": ["foundations"],
+      "estMinutes": 16,
+      "freePreview": true,
+      "summary": "A kid-safe intro: AI is a pattern learner, not a person.",
+      "objectives": [
+        "Define AI in one kid-friendly sentence",
+        "Name three real-life examples of AI",
+        "Say one thing AI can not do"
+      ],
+      "backgroundPrompt": "bright cartoon classroom with friendly chalkboard, cozy",
+      "beats": [
+        { "id": "intro", "goal": "Greet the student warmly and say in one sentence what we will learn today." },
+        { "id": "explain", "goal": "Explain that AI is a computer that learns patterns from lots of examples (like sorting fruit by color and shape)." },
+        { "id": "demo", "goal": "Walk through one short, friendly example: how a photo app learns to spot dogs." },
+        { "id": "activity", "goal": "Ask the student to name one thing they used today that might use AI, and react to whatever they say." },
+        {
+          "id": "quiz",
+          "goal": "Run a 3-question check.",
+          "questions": [
+            { "q": "AI mainly works by...", "choices": ["Magic", "Learning patterns from examples", "Reading minds"], "answer": 1 },
+            { "q": "Which is most likely AI?", "choices": ["A paper map", "Voice assistant on a phone", "A pencil"], "answer": 1 },
+            { "q": "AI can NOT...", "choices": ["Find patterns", "Feel real human feelings", "Make a guess"], "answer": 1 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap in 2 sentences and celebrate the student finishing lesson 1." }
+      ]
+    },
+    {
+      "id": "milo-02-patterns-everywhere",
+      "title": "Patterns Everywhere",
+      "characterKey": "milo",
+      "level": "intro",
+      "tags": ["foundations", "patterns"],
+      "estMinutes": 17,
+      "freePreview": false,
+      "summary": "Patterns are how AI sees the world. Let us learn to spot them like AI does.",
+      "objectives": [
+        "Define a pattern in everyday life",
+        "Find a pattern in a small list",
+        "Explain why patterns help AI"
+      ],
+      "backgroundPrompt": "cozy classroom with patterned wallpaper of dots and stars",
+      "beats": [
+        { "id": "intro", "goal": "Greet and say today is about patterns." },
+        { "id": "explain", "goal": "Explain a pattern as a thing that repeats or follows a rule, with a kid example like socks or stripes." },
+        { "id": "demo", "goal": "Walk through the sequence 2, 4, 6, ? out loud and ask what comes next." },
+        { "id": "activity", "goal": "Ask the student to share one pattern they see in the room or their day." },
+        {
+          "id": "quiz",
+          "goal": "3 quick checks.",
+          "questions": [
+            { "q": "A pattern is...", "choices": ["A random mess", "Something that repeats or follows a rule", "Always blue"], "answer": 1 },
+            { "q": "Next in 2,4,6,8,?", "choices": ["9", "10", "12"], "answer": 1 },
+            { "q": "AI uses patterns to...", "choices": ["Guess what comes next", "Eat snacks", "Sleep"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap and cheer on pattern-spotting." }
+      ]
+    },
+    {
+      "id": "milo-03-training-data",
+      "title": "What is Training Data?",
+      "characterKey": "milo",
+      "level": "intro",
+      "tags": ["foundations", "data"],
+      "estMinutes": 18,
+      "freePreview": false,
+      "summary": "AI learns from examples called training data. More good examples means smarter AI.",
+      "objectives": [
+        "Explain training data in one sentence",
+        "Give one example of training data",
+        "Say why lots of examples help AI"
+      ],
+      "backgroundPrompt": "library with colorful books and a friendly robot reading",
+      "beats": [
+        { "id": "intro", "goal": "Greet and introduce training data as AI's stack of practice examples." },
+        { "id": "explain", "goal": "Compare to a kid learning multiplication with flashcards." },
+        { "id": "demo", "goal": "Imagine teaching AI to spot cats with 10 cat photos vs 1000 cat photos and what changes." },
+        { "id": "activity", "goal": "Ask the student what kind of examples we would need to teach AI to spot a school bus." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Training data is...", "choices": ["AI's practice examples", "AI's lunchbox", "A type of game"], "answer": 0 },
+            { "q": "More good examples usually means...", "choices": ["Worse AI", "Smarter AI", "No difference"], "answer": 1 },
+            { "q": "Best example to teach AI about cats?", "choices": ["Photos of cats", "Photos of cars", "Songs about cats"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap that AI eats examples like we eat lunch." }
+      ]
+    },
+    {
+      "id": "milo-04-good-vs-bad-data",
+      "title": "Good Data vs. Bad Data",
+      "characterKey": "milo",
+      "level": "core",
+      "tags": ["data", "quality"],
+      "estMinutes": 18,
+      "freePreview": false,
+      "summary": "If examples are messy or unfair, AI learns the wrong things.",
+      "objectives": [
+        "Tell good data from bad data",
+        "Give one example of bad data",
+        "Say one fix for bad data"
+      ],
+      "backgroundPrompt": "kitchen with fresh and rotten fruit on a counter, friendly cartoon",
+      "beats": [
+        { "id": "intro", "goal": "Greet and set up the idea: garbage in, garbage out." },
+        { "id": "explain", "goal": "Explain bad data as wrong, missing, or unfair examples." },
+        { "id": "demo", "goal": "Imagine teaching AI to spot dogs only using cat photos and what would go wrong." },
+        { "id": "activity", "goal": "Ask the student to name one way data could be bad or unfair." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Bad data leads to...", "choices": ["Smarter AI", "Mistakes and unfair AI", "Faster AI"], "answer": 1 },
+            { "q": "Best example to teach AI about apples?", "choices": ["Real apple photos", "Photos of bananas", "Random scribbles"], "answer": 0 },
+            { "q": "A fix for bad data is...", "choices": ["Add more good examples", "Delete all data", "Ignore it"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap with the saying garbage in, garbage out." }
+      ]
+    },
+    {
+      "id": "milo-05-why-ai-makes-mistakes",
+      "title": "Why AI Makes Mistakes",
+      "characterKey": "milo",
+      "level": "core",
+      "tags": ["data", "trust"],
+      "estMinutes": 17,
+      "freePreview": false,
+      "summary": "AI is a guesser. Sometimes it guesses wrong. Knowing why helps us trust it the right amount.",
+      "objectives": [
+        "Name two reasons AI makes mistakes",
+        "Say what to do when AI is wrong",
+        "Explain why double-checking matters"
+      ],
+      "backgroundPrompt": "cozy desk with a friendly robot and a question mark on the wall",
+      "beats": [
+        { "id": "intro", "goal": "Greet and admit even the smartest AI gets things wrong sometimes." },
+        { "id": "explain", "goal": "Explain reasons: bad data, weird question, or new situation it never saw." },
+        { "id": "demo", "goal": "Tell a short story of an AI that mistook a muffin for a chihuahua." },
+        { "id": "activity", "goal": "Ask the student what they would do if AI gave them a strange answer." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "AI makes mistakes because...", "choices": ["It is lazy", "It is guessing from patterns", "It does not like you"], "answer": 1 },
+            { "q": "When AI is wrong, you should...", "choices": ["Believe it anyway", "Double-check with another source", "Get angry"], "answer": 1 },
+            { "q": "Double-checking is...", "choices": ["A waste of time", "A smart habit", "Only for tests"], "answer": 1 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap that smart kids check AI like detectives check clues." }
+      ]
+    },
+    {
+      "id": "milo-06-ai-vs-human-brain",
+      "title": "AI vs. Your Amazing Brain",
+      "characterKey": "milo",
+      "level": "core",
+      "tags": ["foundations"],
+      "estMinutes": 16,
+      "freePreview": false,
+      "summary": "AI is fast at patterns. Your brain is amazing at feelings, ideas, and caring.",
+      "objectives": [
+        "Name one thing AI is great at",
+        "Name one thing humans are great at",
+        "Say one way they can team up"
+      ],
+      "backgroundPrompt": "split scene: cozy bedroom on one side, glowing computer on the other",
+      "beats": [
+        { "id": "intro", "goal": "Greet and say today we celebrate both AI and human brains." },
+        { "id": "explain", "goal": "Explain AI is super fast at patterns; humans are great at feelings, creativity, and care." },
+        { "id": "demo", "goal": "Compare: AI can list 100 dog breeds fast; a human can hug a dog when it is sad." },
+        { "id": "activity", "goal": "Ask the student which jobs they think need a human and which a computer can help with." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "AI is great at...", "choices": ["Feeling sad", "Spotting patterns fast", "Tasting cookies"], "answer": 1 },
+            { "q": "Humans are great at...", "choices": ["Caring and creating", "Math at light speed", "Living forever"], "answer": 0 },
+            { "q": "Best teamwork is when...", "choices": ["AI replaces people", "AI helps people do more", "People copy AI"], "answer": 1 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap that AI plus human equals super team." }
+      ]
+    },
+    {
+      "id": "lily-01-clear-prompts",
+      "title": "Clear Prompts Get Clear Answers",
+      "characterKey": "girl",
+      "level": "intro",
+      "tags": ["prompts"],
+      "estMinutes": 16,
+      "freePreview": true,
+      "summary": "A prompt is what you say to AI. Clear prompts work like clear directions.",
+      "objectives": [
+        "Define prompt in one sentence",
+        "Turn a vague prompt into a clear one",
+        "Say one thing every good prompt has"
+      ],
+      "backgroundPrompt": "art classroom with colorful posters, friendly cartoon",
+      "beats": [
+        { "id": "intro", "goal": "Greet and say today we learn the magic word: prompt." },
+        { "id": "explain", "goal": "Explain a prompt as the message you send AI, like asking a librarian a question." },
+        { "id": "demo", "goal": "Show vague prompt make me a story vs. clear prompt write a 3-sentence happy story about a turtle who learns to swim." },
+        { "id": "activity", "goal": "Ask the student to make a vague prompt clearer with you." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "A prompt is...", "choices": ["A loud noise", "What you say to AI", "A type of fruit"], "answer": 1 },
+            { "q": "Which is clearer?", "choices": ["Tell me stuff", "Write a 3-sentence story about a kind dragon", "Story please"], "answer": 1 },
+            { "q": "Good prompts are...", "choices": ["Specific", "Mysterious", "Random"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap and praise the student's first prompt." }
+      ]
+    },
+    {
+      "id": "lily-02-be-specific",
+      "title": "Be Specific (Tell AI What You Want)",
+      "characterKey": "girl",
+      "level": "intro",
+      "tags": ["prompts"],
+      "estMinutes": 17,
+      "freePreview": false,
+      "summary": "Adding details turns a so-so answer into a great one.",
+      "objectives": [
+        "Add 3 details to a prompt",
+        "Say why details help AI",
+        "Notice when a prompt is too short"
+      ],
+      "backgroundPrompt": "kid's bedroom with a list of details on the wall",
+      "beats": [
+        { "id": "intro", "goal": "Greet and tease the secret of great prompts: details." },
+        { "id": "explain", "goal": "Explain that details tell AI the who, what, where, when, and how." },
+        { "id": "demo", "goal": "Take draw an animal and grow it into draw a small green dragon reading a book in a cozy library." },
+        { "id": "activity", "goal": "Ask the student to add 3 details to a starter prompt with you." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Details help AI...", "choices": ["Get confused", "Match what you want", "Slow down"], "answer": 1 },
+            { "q": "Better prompt?", "choices": ["Make a thing", "Make a small red apple on a wooden table", "Hi"], "answer": 1 },
+            { "q": "How many details is good?", "choices": ["Zero", "A few clear ones", "A million random ones"], "answer": 1 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap with the line tell AI what you want and you usually get it." }
+      ]
+    },
+    {
+      "id": "lily-03-kind-ai-chats",
+      "title": "Kind & Respectful AI Chats",
+      "characterKey": "girl",
+      "level": "core",
+      "tags": ["ethics", "prompts"],
+      "estMinutes": 16,
+      "freePreview": false,
+      "summary": "Even with AI, kind words make us kinder humans.",
+      "objectives": [
+        "Use one polite phrase in a prompt",
+        "Say why kindness matters online",
+        "Avoid mean or unsafe prompts"
+      ],
+      "backgroundPrompt": "cozy bedroom with a heart pillow and a glowing tablet",
+      "beats": [
+        { "id": "intro", "goal": "Greet and warm-up with the idea that kindness is a habit." },
+        { "id": "explain", "goal": "Explain that being polite to AI helps us stay polite to people." },
+        { "id": "demo", "goal": "Compare a rude prompt and a kind prompt and how the kind one feels better." },
+        { "id": "activity", "goal": "Ask the student to write one kind prompt out loud." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Being kind to AI...", "choices": ["Wastes time", "Builds kind habits", "Breaks the AI"], "answer": 1 },
+            { "q": "Kind prompt example?", "choices": ["Do it now you robot", "Could you help me write a thank-you note?", "Just give me stuff"], "answer": 1 },
+            { "q": "We should never ask AI for...", "choices": ["Mean or unsafe things", "Story ideas", "Math help"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap and remind the student kind words win." }
+      ]
+    },
+    {
+      "id": "lily-04-prompt-recipes",
+      "title": "Prompt Recipes",
+      "characterKey": "girl",
+      "level": "core",
+      "tags": ["prompts"],
+      "estMinutes": 18,
+      "freePreview": false,
+      "summary": "A prompt recipe is a small template you can fill in. Reuse it like a favorite cookie recipe.",
+      "objectives": [
+        "Use a 3-part prompt recipe",
+        "Customize a recipe with details",
+        "Save a favorite recipe in your head"
+      ],
+      "backgroundPrompt": "cartoon kitchen with a recipe card on the fridge",
+      "beats": [
+        { "id": "intro", "goal": "Greet and introduce prompt recipes like cookie recipes." },
+        { "id": "explain", "goal": "Show a recipe: write a [type] about [topic] in [style]." },
+        { "id": "demo", "goal": "Fill it in: write a poem about ocean turtles in a happy style." },
+        { "id": "activity", "goal": "Ask the student to fill the same recipe with their own choices." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "A prompt recipe is...", "choices": ["A small template", "A real cookie", "An emergency"], "answer": 0 },
+            { "q": "Part to customize?", "choices": ["The brackets", "The font", "The screen"], "answer": 0 },
+            { "q": "Recipes help us...", "choices": ["Reuse what works", "Forget our prompts", "Slow down"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap and invite the student to save one recipe." }
+      ]
+    },
+    {
+      "id": "lily-05-roleplay-prompts",
+      "title": "Role-Play Prompts (Pretend You're a Chef)",
+      "characterKey": "girl",
+      "level": "core",
+      "tags": ["prompts", "creativity"],
+      "estMinutes": 17,
+      "freePreview": false,
+      "summary": "You can ask AI to pretend to be a helper, like a chef or coach. It can change how it answers.",
+      "objectives": [
+        "Use a pretend-you-are prompt",
+        "Pick a helper role for a goal",
+        "Say one role-play tip"
+      ],
+      "backgroundPrompt": "kid's bedroom with chef hat and toy microphone",
+      "beats": [
+        { "id": "intro", "goal": "Greet and intro the magic words pretend you are." },
+        { "id": "explain", "goal": "Explain that role prompts give AI a job, like chef, coach, or science teacher." },
+        { "id": "demo", "goal": "Show pretend you are a kind science teacher and explain rainbows in 3 sentences." },
+        { "id": "activity", "goal": "Ask the student to pick a role for help with a homework topic." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Role prompts help AI...", "choices": ["Sleep", "Match a helper style", "Get bored"], "answer": 1 },
+            { "q": "Best role for cooking help?", "choices": ["Pirate", "Chef", "Astronaut"], "answer": 1 },
+            { "q": "Role-play tip?", "choices": ["Be specific about the role", "Use weird codes", "Skip details"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap and invite the student to invent their own helper." }
+      ]
+    },
+    {
+      "id": "lily-06-prompt-mistakes",
+      "title": "Prompt Mistakes to Avoid",
+      "characterKey": "girl",
+      "level": "core",
+      "tags": ["prompts"],
+      "estMinutes": 16,
+      "freePreview": false,
+      "summary": "Even good helpers stumble. Learn 3 prompt mistakes so you can dodge them.",
+      "objectives": [
+        "Spot a vague prompt",
+        "Spot a too-long prompt",
+        "Fix a prompt step by step"
+      ],
+      "backgroundPrompt": "cartoon classroom with a tidy desk and a banana peel on the floor",
+      "beats": [
+        { "id": "intro", "goal": "Greet and introduce common prompt slip-ups." },
+        { "id": "explain", "goal": "Explain three mistakes: too vague, too long, or hidden inside jokes." },
+        { "id": "demo", "goal": "Take a messy prompt and shorten it with the student into a clean one." },
+        { "id": "activity", "goal": "Ask the student to fix one mistake in a sample prompt with you." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Too vague means...", "choices": ["Not enough details", "Too many words", "Wrong color"], "answer": 0 },
+            { "q": "Too long means...", "choices": ["Big paragraph with mixed asks", "Less than 5 words", "All caps"], "answer": 0 },
+            { "q": "Best fix?", "choices": ["Rewrite it cleanly", "Send 10 copies", "Give up"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap and invite the student to be a prompt fixer." }
+      ]
+    },
+    {
+      "id": "luna-01-prompt-experiments",
+      "title": "Prompt Experiments 101",
+      "characterKey": "luna",
+      "level": "intro",
+      "tags": ["experiments", "prompts"],
+      "estMinutes": 17,
+      "freePreview": false,
+      "summary": "A prompt is a tiny experiment. Change one thing, see what happens.",
+      "objectives": [
+        "Run a one-change experiment",
+        "Compare two answers",
+        "Pick the better prompt"
+      ],
+      "backgroundPrompt": "science lab with cartoon beakers and a smiley microscope",
+      "beats": [
+        { "id": "intro", "goal": "Greet like a friendly scientist and intro the idea of experimenting with prompts." },
+        { "id": "explain", "goal": "Explain change one thing, see what changes (style, length, role)." },
+        { "id": "demo", "goal": "Take prompt A and change one word to make prompt B; predict what shifts." },
+        { "id": "activity", "goal": "Ask the student to suggest one thing to change in a sample prompt." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "An experiment changes...", "choices": ["Everything", "One small thing", "Nothing"], "answer": 1 },
+            { "q": "After changing, you...", "choices": ["Compare results", "Forget it", "Ask AI to forget"], "answer": 0 },
+            { "q": "Goal of experiments?", "choices": ["Find what works", "Confuse AI", "Win a race"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap that scientists try, watch, learn." }
+      ]
+    },
+    {
+      "id": "luna-02-tweak-and-test",
+      "title": "Tweak and Test",
+      "characterKey": "luna",
+      "level": "core",
+      "tags": ["experiments", "prompts"],
+      "estMinutes": 18,
+      "freePreview": false,
+      "summary": "Small tweaks make big differences. Today we tweak two prompts and see what wins.",
+      "objectives": [
+        "Tweak a prompt for length",
+        "Tweak a prompt for tone",
+        "Pick the strongest version"
+      ],
+      "backgroundPrompt": "science lab with two whiteboards labeled A and B",
+      "beats": [
+        { "id": "intro", "goal": "Greet and dare the student to be a prompt tester today." },
+        { "id": "explain", "goal": "Explain tweaks like length, tone, role, and detail." },
+        { "id": "demo", "goal": "Tweak make it shorter and make it kinder on the same prompt." },
+        { "id": "activity", "goal": "Ask the student which tweak feels best for a homework helper." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "A tweak is...", "choices": ["A small change", "A huge edit", "A new app"], "answer": 0 },
+            { "q": "Useful tweak?", "choices": ["Make it shorter", "Add more emojis everywhere", "Use only caps"], "answer": 0 },
+            { "q": "Goal of testing?", "choices": ["Find the strongest version", "Win", "Annoy AI"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap small tweaks, big wins." }
+      ]
+    },
+    {
+      "id": "luna-03-step-by-step",
+      "title": "Step-by-Step Prompts",
+      "characterKey": "luna",
+      "level": "core",
+      "tags": ["prompts", "logic"],
+      "estMinutes": 18,
+      "freePreview": false,
+      "summary": "Asking AI for steps helps you understand and check the answer.",
+      "objectives": [
+        "Ask for step-by-step",
+        "Read steps in order",
+        "Spot a missing step"
+      ],
+      "backgroundPrompt": "cartoon classroom with a numbered staircase on the wall",
+      "beats": [
+        { "id": "intro", "goal": "Greet and dare the student to climb the steps with you." },
+        { "id": "explain", "goal": "Explain that adding step by step helps AI think out loud." },
+        { "id": "demo", "goal": "Walk through 3-step prompt for making a paper airplane." },
+        { "id": "activity", "goal": "Ask the student to choose a small task and ask for steps." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Step-by-step means...", "choices": ["One thing at a time", "All at once", "Random"], "answer": 0 },
+            { "q": "Best for steps?", "choices": ["Recipes and how-tos", "One-word jokes", "Loud noises"], "answer": 0 },
+            { "q": "Missing step looks like...", "choices": ["Skipped instruction", "Extra emoji", "Wrong color"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap that little steps beat big leaps." }
+      ]
+    },
+    {
+      "id": "luna-04-creative-twists",
+      "title": "Creative Twists",
+      "characterKey": "luna",
+      "level": "core",
+      "tags": ["creativity", "prompts"],
+      "estMinutes": 17,
+      "freePreview": false,
+      "summary": "Add a twist to a plain prompt and watch creativity sparkle.",
+      "objectives": [
+        "Add one creative twist",
+        "Mix two ideas in a prompt",
+        "Notice when twists go too far"
+      ],
+      "backgroundPrompt": "art studio with sparkles and a painting easel",
+      "beats": [
+        { "id": "intro", "goal": "Greet and tease creative sparks." },
+        { "id": "explain", "goal": "Explain twists like change the place, era, or feeling." },
+        { "id": "demo", "goal": "Show a story about a cat then add but the cat lives on the moon." },
+        { "id": "activity", "goal": "Ask the student to add a twist to a starter idea with you." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "A twist is...", "choices": ["A creative change", "A bug", "A glitch"], "answer": 0 },
+            { "q": "Best twist for a song?", "choices": ["Change the mood", "Delete words", "Yell"], "answer": 0 },
+            { "q": "Too far is when...", "choices": ["It loses the topic", "It is short", "It rhymes"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap that twists make boring sparkle." }
+      ]
+    },
+    {
+      "id": "luna-05-compare-results",
+      "title": "Compare Two Results",
+      "characterKey": "luna",
+      "level": "core",
+      "tags": ["experiments"],
+      "estMinutes": 18,
+      "freePreview": false,
+      "summary": "Try two prompts side by side and learn what wins.",
+      "objectives": [
+        "Run two prompts on the same goal",
+        "Compare with a checklist",
+        "Pick a winner with reasons"
+      ],
+      "backgroundPrompt": "science lab with two friendly robots holding signs A and B",
+      "beats": [
+        { "id": "intro", "goal": "Greet and intro the side-by-side game." },
+        { "id": "explain", "goal": "Explain a tiny checklist: clear, kind, useful." },
+        { "id": "demo", "goal": "Compare two short answers using the checklist out loud." },
+        { "id": "activity", "goal": "Ask the student to pick a winner and say why." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Side-by-side compares...", "choices": ["Two answers", "Ten answers fast", "One answer twice"], "answer": 0 },
+            { "q": "Checklist part?", "choices": ["Clear", "Loud", "Pink"], "answer": 0 },
+            { "q": "Winner is the one that...", "choices": ["Helps the goal best", "Is longest", "Has best font"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap pick the winner, learn the lesson." }
+      ]
+    },
+    {
+      "id": "luna-06-prompt-journal",
+      "title": "Keep a Prompt Journal",
+      "characterKey": "luna",
+      "level": "core",
+      "tags": ["habits"],
+      "estMinutes": 16,
+      "freePreview": false,
+      "summary": "Save the prompts you love so future-you can reuse them.",
+      "objectives": [
+        "Pick a place to save prompts",
+        "Save one prompt with a note",
+        "Reuse a saved prompt"
+      ],
+      "backgroundPrompt": "cozy desk with a bright notebook and pen",
+      "beats": [
+        { "id": "intro", "goal": "Greet and pitch the joy of saved prompts." },
+        { "id": "explain", "goal": "Explain a notebook, sticky notes, or a doc all work." },
+        { "id": "demo", "goal": "Save a sample prompt with the note works for poems." },
+        { "id": "activity", "goal": "Ask the student to choose a place to start their journal." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Saving prompts helps...", "choices": ["Future-you", "Nobody", "Only AI"], "answer": 0 },
+            { "q": "Notes help you...", "choices": ["Remember why it worked", "Take longer", "Forget"], "answer": 0 },
+            { "q": "Best journal is...", "choices": ["The one you actually use", "The fanciest", "The biggest"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap saved prompts are little gifts to future-you." }
+      ]
+    },
+    {
+      "id": "pixel-01-double-check",
+      "title": "Always Double-Check the AI",
+      "characterKey": "pixel",
+      "level": "intro",
+      "tags": ["trust", "logic"],
+      "estMinutes": 17,
+      "freePreview": false,
+      "summary": "AI sounds confident even when it's wrong. Smart kids double-check.",
+      "objectives": [
+        "Say one reason to double-check",
+        "Pick a second source",
+        "Decide trust level"
+      ],
+      "backgroundPrompt": "detective office with magnifying glass and friendly cartoon",
+      "beats": [
+        { "id": "intro", "goal": "Greet like a detective and pitch the case of the missing facts." },
+        { "id": "explain", "goal": "Explain that AI guesses; we verify." },
+        { "id": "demo", "goal": "Show a wrong-but-confident answer and how to verify with a book or trusted site." },
+        { "id": "activity", "goal": "Ask the student where they would look to double-check an answer about animals." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Why double-check AI?", "choices": ["It can be wrong", "It is always wrong", "Just for fun"], "answer": 0 },
+            { "q": "Trusty source?", "choices": ["A library or known site", "A random ad", "A meme"], "answer": 0 },
+            { "q": "Trust AI...", "choices": ["A lot, with checking", "Blindly", "Never use it"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap with verify like a detective." }
+      ]
+    },
+    {
+      "id": "pixel-02-spot-mistakes",
+      "title": "Spot AI Mistakes",
+      "characterKey": "pixel",
+      "level": "core",
+      "tags": ["trust", "logic"],
+      "estMinutes": 18,
+      "freePreview": false,
+      "summary": "Today we play AI mistake hunters and learn the most common slips.",
+      "objectives": [
+        "Spot a confidently wrong answer",
+        "Spot a made-up name or fact",
+        "Ask AI to retry better"
+      ],
+      "backgroundPrompt": "comic book panel with a cartoon detective magnifier",
+      "beats": [
+        { "id": "intro", "goal": "Greet and dare the student to spot mistakes." },
+        { "id": "explain", "goal": "Explain hallucinations as confident-sounding made-up answers." },
+        { "id": "demo", "goal": "Show a fake answer with a fake book title and how to spot it." },
+        { "id": "activity", "goal": "Ask the student to suggest one way to ask AI to fix it." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Hallucination means...", "choices": ["Confident wrong answer", "Real fact", "Picture"], "answer": 0 },
+            { "q": "Spot one by...", "choices": ["Checking a real source", "Ignoring it", "Trusting harder"], "answer": 0 },
+            { "q": "Fix attempt?", "choices": ["Ask AI to verify and try again", "Yell", "Change topic"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap with the line confidence is not proof." }
+      ]
+    },
+    {
+      "id": "pixel-03-make-a-plan",
+      "title": "Make a Plan With AI",
+      "characterKey": "pixel",
+      "level": "core",
+      "tags": ["logic", "planning"],
+      "estMinutes": 18,
+      "freePreview": false,
+      "summary": "Use AI to plan, but you choose the steps that make sense.",
+      "objectives": [
+        "Ask AI for a plan",
+        "Edit the plan",
+        "Check the plan with a teacher or parent"
+      ],
+      "backgroundPrompt": "bright classroom with a poster: plan, do, check",
+      "beats": [
+        { "id": "intro", "goal": "Greet and intro planning superpowers." },
+        { "id": "explain", "goal": "Explain plan-do-check loop." },
+        { "id": "demo", "goal": "Plan a 30-minute homework session with 3 steps." },
+        { "id": "activity", "goal": "Ask the student to plan one fun weekend activity." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Plan-do-check is...", "choices": ["A loop", "A pizza", "A song"], "answer": 0 },
+            { "q": "Best plan length?", "choices": ["A few clear steps", "100 steps", "Zero steps"], "answer": 0 },
+            { "q": "Good check is...", "choices": ["Ask a trusted adult", "Skip it", "Argue"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap plan, do, check." }
+      ]
+    },
+    {
+      "id": "pixel-04-break-it-down",
+      "title": "Break Big Questions Down",
+      "characterKey": "pixel",
+      "level": "core",
+      "tags": ["logic"],
+      "estMinutes": 17,
+      "freePreview": false,
+      "summary": "Big problems are easier when you cut them into bites.",
+      "objectives": [
+        "Break a big question into 3 parts",
+        "Ask AI for one part at a time",
+        "Connect the parts together"
+      ],
+      "backgroundPrompt": "cartoon kitchen with a big sandwich cut into three pieces",
+      "beats": [
+        { "id": "intro", "goal": "Greet and tease the snack-sized thinking idea." },
+        { "id": "explain", "goal": "Explain that big asks confuse AI; small asks shine." },
+        { "id": "demo", "goal": "Take how do birds fly into 3 small questions." },
+        { "id": "activity", "goal": "Ask the student to break a big question with you." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Break it down means...", "choices": ["Smaller chunks", "Yell loudly", "Skip it"], "answer": 0 },
+            { "q": "How many chunks?", "choices": ["A few clear ones", "Hundreds", "Zero"], "answer": 0 },
+            { "q": "Then we...", "choices": ["Connect answers", "Forget them", "Trade them"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap small bites, big brain." }
+      ]
+    },
+    {
+      "id": "pixel-05-logic-puzzles",
+      "title": "Logic Puzzles With AI",
+      "characterKey": "pixel",
+      "level": "core",
+      "tags": ["logic", "fun"],
+      "estMinutes": 18,
+      "freePreview": false,
+      "summary": "Use AI as a puzzle buddy, but solve part of it yourself.",
+      "objectives": [
+        "Try one logic puzzle",
+        "Ask AI for a hint, not the answer",
+        "Reflect on your thinking"
+      ],
+      "backgroundPrompt": "cartoon library with a chessboard and friendly owl",
+      "beats": [
+        { "id": "intro", "goal": "Greet and pitch puzzles as brain pushups." },
+        { "id": "explain", "goal": "Explain that AI hints help us learn; AI giving full answers is sometimes a trap." },
+        { "id": "demo", "goal": "Show a tiny logic riddle and ask only for a hint." },
+        { "id": "activity", "goal": "Ask the student to try one puzzle and tell what hint helped." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Best AI use for puzzles?", "choices": ["Hints", "Full answer always", "Nothing"], "answer": 0 },
+            { "q": "Why hints?", "choices": ["You learn more", "It is faster only", "It looks cool"], "answer": 0 },
+            { "q": "Reflect means...", "choices": ["Think about your thinking", "Ignore", "Give up"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap your brain is the boss." }
+      ]
+    },
+    {
+      "id": "pixel-06-test-the-answer",
+      "title": "Test the Answer Yourself",
+      "characterKey": "pixel",
+      "level": "core",
+      "tags": ["trust", "logic"],
+      "estMinutes": 17,
+      "freePreview": false,
+      "summary": "Plug AI's answer into the question and see if it really fits.",
+      "objectives": [
+        "Plug an answer back into the question",
+        "Try a tiny example to test",
+        "Decide if the answer holds up"
+      ],
+      "backgroundPrompt": "science lab with measuring cups and a friendly cartoon",
+      "beats": [
+        { "id": "intro", "goal": "Greet and intro the answer test." },
+        { "id": "explain", "goal": "Explain that good answers fit the question and a small example." },
+        { "id": "demo", "goal": "Test an answer to a math word problem with a tiny version." },
+        { "id": "activity", "goal": "Ask the student to test an answer using a small example." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Testing means...", "choices": ["Plug it back in", "Argue", "Forget"], "answer": 0 },
+            { "q": "Tiny example helps...", "choices": ["Spot mistakes", "Make AI bored", "Slow down"], "answer": 0 },
+            { "q": "If it fails the test...", "choices": ["Ask AI to retry", "Trust it harder", "Quit"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap trust comes after testing." }
+      ]
+    },
+    {
+      "id": "dog-01-ai-art",
+      "title": "Making Art With AI",
+      "characterKey": "dog",
+      "level": "intro",
+      "tags": ["art", "creativity"],
+      "estMinutes": 17,
+      "freePreview": false,
+      "summary": "AI art is teamwork: your idea, AI's brushstrokes.",
+      "objectives": [
+        "Describe an art idea in words",
+        "Add 3 art details (style, mood, color)",
+        "Decide what to keep or change"
+      ],
+      "backgroundPrompt": "art studio with paints, easel, and a friendly cartoon dog",
+      "beats": [
+        { "id": "intro", "goal": "Greet and bark hello to creative kids." },
+        { "id": "explain", "goal": "Explain art prompts: subject, style, mood, color." },
+        { "id": "demo", "goal": "Take draw a tree and grow it to draw a tall pine in cozy watercolor at dawn." },
+        { "id": "activity", "goal": "Ask the student to add details to an art idea with you." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Art prompts include...", "choices": ["Subject and style", "Only color", "Random words"], "answer": 0 },
+            { "q": "Why details?", "choices": ["Match your vision", "Confuse AI", "Make it small"], "answer": 0 },
+            { "q": "After AI draws, you...", "choices": ["Choose what to keep", "Use it as is always", "Throw it away"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap your idea is the star." }
+      ]
+    },
+    {
+      "id": "dog-02-stories-with-ai",
+      "title": "Cowriting Stories With AI",
+      "characterKey": "dog",
+      "level": "core",
+      "tags": ["writing", "creativity"],
+      "estMinutes": 18,
+      "freePreview": false,
+      "summary": "Use AI like a story buddy. You drive the plot.",
+      "objectives": [
+        "Set characters and goals",
+        "Ask for a draft",
+        "Edit it your way"
+      ],
+      "backgroundPrompt": "cozy library with story books and a wagging-tail cartoon dog",
+      "beats": [
+        { "id": "intro", "goal": "Greet and pitch story buddies." },
+        { "id": "explain", "goal": "Explain plot, character, setting." },
+        { "id": "demo", "goal": "Co-write 3 sentences with a brave bunny and a hidden cave." },
+        { "id": "activity", "goal": "Ask the student to set a character and goal for a story idea." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "AI is a story...", "choices": ["Buddy, you drive", "Boss", "Eraser"], "answer": 0 },
+            { "q": "Best inputs?", "choices": ["Characters and goals", "Only colors", "Only emojis"], "answer": 0 },
+            { "q": "After draft you...", "choices": ["Edit your way", "Post as is always", "Delete and quit"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap you are the author." }
+      ]
+    },
+    {
+      "id": "dog-03-music-with-ai",
+      "title": "Music & Sounds With AI",
+      "characterKey": "dog",
+      "level": "core",
+      "tags": ["music", "creativity"],
+      "estMinutes": 17,
+      "freePreview": false,
+      "summary": "AI can suggest beats and melodies. You pick what feels right.",
+      "objectives": [
+        "Pick a mood and tempo",
+        "Try one suggestion",
+        "Make a tiny remix idea"
+      ],
+      "backgroundPrompt": "music room with cartoon piano and headphones",
+      "beats": [
+        { "id": "intro", "goal": "Greet to a tiny beat." },
+        { "id": "explain", "goal": "Explain mood, tempo, and instruments." },
+        { "id": "demo", "goal": "Describe a happy ukulele tune at a slow tempo." },
+        { "id": "activity", "goal": "Ask the student for a mood and a tempo idea." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Mood is...", "choices": ["The feeling", "The size", "The color"], "answer": 0 },
+            { "q": "Tempo is...", "choices": ["The speed", "The smell", "The volume"], "answer": 0 },
+            { "q": "Remix means...", "choices": ["A new twist", "Copy paste", "Erase"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap make sounds, make smiles." }
+      ]
+    },
+    {
+      "id": "dog-04-be-original",
+      "title": "Stay Original (Don't Just Copy)",
+      "characterKey": "dog",
+      "level": "core",
+      "tags": ["ethics", "creativity"],
+      "estMinutes": 16,
+      "freePreview": false,
+      "summary": "Mix AI ideas with your own to keep your art truly yours.",
+      "objectives": [
+        "Tell copy from inspired",
+        "Add your own twist",
+        "Say one rule of fair art"
+      ],
+      "backgroundPrompt": "art studio with a sign: original ideas welcome",
+      "beats": [
+        { "id": "intro", "goal": "Greet and pitch the original-ideas club." },
+        { "id": "explain", "goal": "Explain inspired vs copied with examples." },
+        { "id": "demo", "goal": "Take an AI sketch idea and add a personal change." },
+        { "id": "activity", "goal": "Ask the student to add their own twist to a sample piece." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Original means...", "choices": ["Has your spark", "Same as another", "Copy paste"], "answer": 0 },
+            { "q": "Best move?", "choices": ["Add your own twist", "Change nothing", "Hide it"], "answer": 0 },
+            { "q": "Fair art rule?", "choices": ["Be honest about help", "Pretend it is all you", "Skip credit"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap stay you, always." }
+      ]
+    },
+    {
+      "id": "dog-05-credit-and-fair",
+      "title": "Giving Credit & Being Fair",
+      "characterKey": "dog",
+      "level": "core",
+      "tags": ["ethics"],
+      "estMinutes": 16,
+      "freePreview": false,
+      "summary": "Say where you got help. It is honest and feels great.",
+      "objectives": [
+        "Write a tiny credit line",
+        "Choose where credit goes",
+        "Explain why credit matters"
+      ],
+      "backgroundPrompt": "classroom with a thank-you board",
+      "beats": [
+        { "id": "intro", "goal": "Greet and chat about high-fives and credit." },
+        { "id": "explain", "goal": "Explain that AI is a helper; credit it like a teammate." },
+        { "id": "demo", "goal": "Show a credit line: drawn by me with help from AI for shading." },
+        { "id": "activity", "goal": "Ask the student to write a credit line for a project." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Credit is...", "choices": ["Honest about help", "Bragging only", "Hiding"], "answer": 0 },
+            { "q": "Where to put it?", "choices": ["Caption or notes", "Inside a secret", "Nowhere"], "answer": 0 },
+            { "q": "Why credit?", "choices": ["Fair and kind", "Rule that bores", "It is bad"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap be honest, be proud." }
+      ]
+    },
+    {
+      "id": "dog-06-mix-your-magic",
+      "title": "Mix in Your Own Magic",
+      "characterKey": "dog",
+      "level": "core",
+      "tags": ["creativity"],
+      "estMinutes": 17,
+      "freePreview": false,
+      "summary": "Take AI's draft and sprinkle on your own ideas, voice, and details.",
+      "objectives": [
+        "Add 3 personal details",
+        "Change a scene to your style",
+        "Save your favorite version"
+      ],
+      "backgroundPrompt": "art studio with a sparkle wand and color palette",
+      "beats": [
+        { "id": "intro", "goal": "Greet and tease the magic step." },
+        { "id": "explain", "goal": "Explain personal touches: words, colors, jokes you love." },
+        { "id": "demo", "goal": "Take a plain story line and add 3 personal touches." },
+        { "id": "activity", "goal": "Ask the student to add 3 of their own touches." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Magic means...", "choices": ["Your touches", "Random", "Copy"], "answer": 0 },
+            { "q": "Best touches?", "choices": ["Personal and clear", "Random emojis", "Long lists"], "answer": 0 },
+            { "q": "Save your...", "choices": ["Favorite version", "Worst draft", "Empty file"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap your magic makes it shine." }
+      ]
+    },
+    {
+      "id": "nori-01-facts-online",
+      "title": "Finding Facts Online",
+      "characterKey": "nori",
+      "level": "intro",
+      "tags": ["facts", "trust"],
+      "estMinutes": 17,
+      "freePreview": false,
+      "summary": "Some sites are like a library. Some are like a rumor. Learn to tell.",
+      "objectives": [
+        "Name a trusted source type",
+        "Spot a sketchy site sign",
+        "Use 2 sources, not 1"
+      ],
+      "backgroundPrompt": "library with a globe and a friendly cartoon",
+      "beats": [
+        { "id": "intro", "goal": "Greet and welcome to fact lab." },
+        { "id": "explain", "goal": "Explain trusted sources: libraries, schools, science orgs." },
+        { "id": "demo", "goal": "Compare a school site link and a random ad-filled blog." },
+        { "id": "activity", "goal": "Ask the student to name a trusted source they would use." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Trusted source?", "choices": ["A school or library page", "A pop-up ad", "An anonymous post"], "answer": 0 },
+            { "q": "Two sources are...", "choices": ["Better than one", "A waste", "Always wrong"], "answer": 0 },
+            { "q": "Sketchy sign?", "choices": ["Lots of pop-ups", "Author named", "About page"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap two sources, smarter you." }
+      ]
+    },
+    {
+      "id": "nori-02-bias-explained",
+      "title": "What is Bias?",
+      "characterKey": "nori",
+      "level": "intro",
+      "tags": ["bias"],
+      "estMinutes": 17,
+      "freePreview": false,
+      "summary": "Bias is when an answer leans one way unfairly. Anyone, even AI, can have it.",
+      "objectives": [
+        "Define bias kid-style",
+        "Give one daily example",
+        "Say why bias matters"
+      ],
+      "backgroundPrompt": "playground with a tilted seesaw",
+      "beats": [
+        { "id": "intro", "goal": "Greet and use a tilted seesaw as the metaphor." },
+        { "id": "explain", "goal": "Explain bias as a tilt that makes things unfair." },
+        { "id": "demo", "goal": "Tell a tiny story of a snack pick that always picks chocolate." },
+        { "id": "activity", "goal": "Ask the student to share a fair vs unfair example." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Bias is...", "choices": ["A tilt", "A type of song", "A color"], "answer": 0 },
+            { "q": "Bias matters because...", "choices": ["It can be unfair", "It is funny", "It is fast"], "answer": 0 },
+            { "q": "Who can have bias?", "choices": ["People and AI", "Only computers", "Nobody"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap fair beats tilted." }
+      ]
+    },
+    {
+      "id": "nori-03-spot-bias",
+      "title": "Spotting Bias in AI Answers",
+      "characterKey": "nori",
+      "level": "core",
+      "tags": ["bias", "trust"],
+      "estMinutes": 18,
+      "freePreview": false,
+      "summary": "Practice spotting one-sided answers and adding the missing side.",
+      "objectives": [
+        "Spot a one-sided answer",
+        "Ask for the other side",
+        "Decide what is fair"
+      ],
+      "backgroundPrompt": "classroom with two charts side by side",
+      "beats": [
+        { "id": "intro", "goal": "Greet and dare the student to be a fairness scout." },
+        { "id": "explain", "goal": "Explain one-sided vs balanced answers." },
+        { "id": "demo", "goal": "Show an answer that praises one snack and ignores another, then balance it." },
+        { "id": "activity", "goal": "Ask the student to spot a one-sided answer with you." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Bias-spotting trick?", "choices": ["Ask for both sides", "Trust always", "Ignore"], "answer": 0 },
+            { "q": "One-sided means...", "choices": ["Missing other view", "Loud", "Long"], "answer": 0 },
+            { "q": "Fair is when...", "choices": ["Sides feel even", "Random words", "All caps"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap fair questions, fair answers." }
+      ]
+    },
+    {
+      "id": "nori-04-safer-sharing",
+      "title": "Safer Sharing Online",
+      "characterKey": "nori",
+      "level": "core",
+      "tags": ["safety"],
+      "estMinutes": 17,
+      "freePreview": false,
+      "summary": "Before you share AI stuff, pause and check.",
+      "objectives": [
+        "Use a 3-step share check",
+        "Decide private vs public",
+        "Ask a trusted adult when unsure"
+      ],
+      "backgroundPrompt": "kid's room with a phone and a stop sign hanging from a string",
+      "beats": [
+        { "id": "intro", "goal": "Greet and intro the share check." },
+        { "id": "explain", "goal": "Explain check: is it true, kind, mine to share." },
+        { "id": "demo", "goal": "Walk through a real-life share with the check." },
+        { "id": "activity", "goal": "Ask the student to apply the check to one example." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Share check items?", "choices": ["True, kind, mine", "Loud, big, fast", "Pink, blue, gold"], "answer": 0 },
+            { "q": "When unsure...", "choices": ["Ask a trusted adult", "Post anyway", "Delete account"], "answer": 0 },
+            { "q": "Private info...", "choices": ["Stays private", "Goes everywhere", "Is for AI"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap pause, check, share." }
+      ]
+    },
+    {
+      "id": "nori-05-private-info",
+      "title": "Private Info Stays Private",
+      "characterKey": "nori",
+      "level": "core",
+      "tags": ["safety"],
+      "estMinutes": 16,
+      "freePreview": false,
+      "summary": "Some info is for you and your trusted adults only.",
+      "objectives": [
+        "Name 3 private info types",
+        "Refuse to share private info",
+        "Tell an adult if asked"
+      ],
+      "backgroundPrompt": "cozy bedroom with a closed diary and a friendly cartoon",
+      "beats": [
+        { "id": "intro", "goal": "Greet and pitch the private vault idea." },
+        { "id": "explain", "goal": "Explain examples: full name, address, school, passwords, photos of others." },
+        { "id": "demo", "goal": "Show a polite refusal: I don't share that online." },
+        { "id": "activity", "goal": "Ask the student to practice the polite refusal." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Private info?", "choices": ["Address and password", "Favorite color only", "Game I like"], "answer": 0 },
+            { "q": "If asked, say...", "choices": ["I don't share that", "Full details", "Maybe later"], "answer": 0 },
+            { "q": "Then...", "choices": ["Tell a trusted adult", "Tell strangers", "Forget it"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap your info, your power." }
+      ]
+    },
+    {
+      "id": "nori-06-trust-checklist",
+      "title": "Trust Checklist",
+      "characterKey": "nori",
+      "level": "core",
+      "tags": ["trust"],
+      "estMinutes": 17,
+      "freePreview": false,
+      "summary": "A simple checklist to decide how much to trust an answer.",
+      "objectives": [
+        "Use 4 trust questions",
+        "Score an answer 0-3",
+        "Decide use, edit, or skip"
+      ],
+      "backgroundPrompt": "office with a friendly clipboard cartoon",
+      "beats": [
+        { "id": "intro", "goal": "Greet and intro the checklist." },
+        { "id": "explain", "goal": "Explain 4 questions: source clear, fits goal, free of bias, kind." },
+        { "id": "demo", "goal": "Score a sample answer with the checklist." },
+        { "id": "activity", "goal": "Ask the student to score one answer with you." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Checklist length?", "choices": ["Short and clear", "30 pages", "Zero items"], "answer": 0 },
+            { "q": "Score range?", "choices": ["0 to 3", "Million", "Letter grade"], "answer": 0 },
+            { "q": "Decide to...", "choices": ["Use, edit, or skip", "Always use", "Always skip"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap simple checks, smart kid." }
+      ]
+    },
+    {
+      "id": "charles-01-when-ai-helps",
+      "title": "When AI Helps",
+      "characterKey": "oldman",
+      "level": "intro",
+      "tags": ["ethics", "wisdom"],
+      "estMinutes": 16,
+      "freePreview": false,
+      "summary": "AI is a tool. The best tools save time so we can do what we love.",
+      "objectives": [
+        "Name 3 helpful uses of AI",
+        "Match a use to a tool",
+        "Pick one use for this week"
+      ],
+      "backgroundPrompt": "wise grandpa porch with rocking chair and lemonade",
+      "beats": [
+        { "id": "intro", "goal": "Greet warmly like a kind grandfather." },
+        { "id": "explain", "goal": "Explain helpful uses: study buddy, brainstorm, quick summaries." },
+        { "id": "demo", "goal": "Walk through one helpful use story." },
+        { "id": "activity", "goal": "Ask the student which use sounds best for their week." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Helpful AI use?", "choices": ["Study buddy", "Cheat on a test", "Bully a friend"], "answer": 0 },
+            { "q": "Best mindset?", "choices": ["Tool I control", "Boss of me", "Magic"], "answer": 0 },
+            { "q": "Top tip?", "choices": ["Pick one helpful use", "Use 100 tools", "Avoid all"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap useful tools serve us." }
+      ]
+    },
+    {
+      "id": "charles-02-when-ai-hurts",
+      "title": "When AI Can Hurt",
+      "characterKey": "oldman",
+      "level": "core",
+      "tags": ["ethics", "wisdom"],
+      "estMinutes": 18,
+      "freePreview": false,
+      "summary": "Tools can be misused. Learn the warning signs and what to do.",
+      "objectives": [
+        "Spot a harmful use",
+        "Walk away or report",
+        "Tell a trusted adult"
+      ],
+      "backgroundPrompt": "porch at sunset with a wise dog cartoon",
+      "beats": [
+        { "id": "intro", "goal": "Greet gently and warn this is the careful chapter." },
+        { "id": "explain", "goal": "Explain harms: lies, mean fake messages, scams, copy answers." },
+        { "id": "demo", "goal": "Tell a tiny story of a kid spotting a fake email and asking a parent." },
+        { "id": "activity", "goal": "Ask the student what they would do if a friend showed them a mean AI message." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Warning sign?", "choices": ["Mean or fake content", "Funny meme", "Nice greeting"], "answer": 0 },
+            { "q": "Best move?", "choices": ["Walk away or report", "Share it", "Hide it"], "answer": 0 },
+            { "q": "Tell who?", "choices": ["A trusted adult", "Strangers", "Nobody"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap kindness wins, always." }
+      ]
+    },
+    {
+      "id": "charles-03-ask-permission",
+      "title": "Ask Before You Use AI",
+      "characterKey": "oldman",
+      "level": "core",
+      "tags": ["ethics"],
+      "estMinutes": 16,
+      "freePreview": false,
+      "summary": "Some places have rules about AI. Ask first to stay on the right side.",
+      "objectives": [
+        "Find a rule for school AI use",
+        "Ask before using on a project",
+        "Know when AI is fine to use"
+      ],
+      "backgroundPrompt": "school office with a polite please ask sign",
+      "beats": [
+        { "id": "intro", "goal": "Greet and pitch the magic of asking." },
+        { "id": "explain", "goal": "Explain rules at school, contests, or homework." },
+        { "id": "demo", "goal": "Demo asking a teacher: may I use AI to brainstorm ideas?" },
+        { "id": "activity", "goal": "Ask the student to plan one ask for this week." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Ask first means...", "choices": ["Check rules", "Ignore them", "Hide help"], "answer": 0 },
+            { "q": "Ask whom?", "choices": ["Teacher or parent", "A stranger", "Nobody"], "answer": 0 },
+            { "q": "If unsure?", "choices": ["Ask, do not guess", "Just do it", "Skip it"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap ask first, learn always." }
+      ]
+    },
+    {
+      "id": "charles-04-honest-using-ai",
+      "title": "Being Honest About AI Help",
+      "characterKey": "oldman",
+      "level": "core",
+      "tags": ["ethics"],
+      "estMinutes": 16,
+      "freePreview": false,
+      "summary": "Honesty is the best polish on any project. Say what AI did and what you did.",
+      "objectives": [
+        "Write a tiny honesty note",
+        "Tell which parts are yours",
+        "Tell which parts AI helped"
+      ],
+      "backgroundPrompt": "porch with a journal and tea",
+      "beats": [
+        { "id": "intro", "goal": "Greet warmly and intro honesty." },
+        { "id": "explain", "goal": "Explain a small note: AI helped me with X; the rest is mine." },
+        { "id": "demo", "goal": "Show a sample note for a school poster." },
+        { "id": "activity", "goal": "Ask the student to write one honesty note with you." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Honesty note tells...", "choices": ["What AI did and what you did", "Only AI part", "Only your part"], "answer": 0 },
+            { "q": "Note length?", "choices": ["Short and clear", "10 pages", "Empty"], "answer": 0 },
+            { "q": "Why bother?", "choices": ["Builds trust", "Wastes time", "Looks bad"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap honest, clear, kind." }
+      ]
+    },
+    {
+      "id": "charles-05-school-rules",
+      "title": "AI in School: Rules of the Road",
+      "characterKey": "oldman",
+      "level": "core",
+      "tags": ["ethics", "school"],
+      "estMinutes": 17,
+      "freePreview": false,
+      "summary": "Different teachers have different rules. Match the rule, win the road.",
+      "objectives": [
+        "Find your teacher's AI rule",
+        "Match an action to the rule",
+        "Plan your school week"
+      ],
+      "backgroundPrompt": "schoolyard with a bulletin board",
+      "beats": [
+        { "id": "intro", "goal": "Greet and intro the rule of the road." },
+        { "id": "explain", "goal": "Explain that some classes allow AI for brainstorming only; some forbid it on tests." },
+        { "id": "demo", "goal": "Walk through how to find a class rule politely." },
+        { "id": "activity", "goal": "Ask the student about one class they will check this week." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Rules can vary by...", "choices": ["Class and teacher", "Color", "Day"], "answer": 0 },
+            { "q": "Best plan?", "choices": ["Find the rule first", "Skip the rule", "Argue"], "answer": 0 },
+            { "q": "When unsure?", "choices": ["Ask the teacher", "Guess", "Hide it"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap know the rule, ride safely." }
+      ]
+    },
+    {
+      "id": "charles-06-wise-choices",
+      "title": "Wise Choices With AI",
+      "characterKey": "oldman",
+      "level": "core",
+      "tags": ["wisdom"],
+      "estMinutes": 17,
+      "freePreview": false,
+      "summary": "Wise people pause, think, then pick.",
+      "objectives": [
+        "Use a 3-step pause",
+        "Pick the kinder choice",
+        "Reflect after"
+      ],
+      "backgroundPrompt": "porch with stars and a tiny lantern",
+      "beats": [
+        { "id": "intro", "goal": "Greet softly and pitch the wise pause." },
+        { "id": "explain", "goal": "Explain pause: breathe, ask, decide." },
+        { "id": "demo", "goal": "Walk through a small dilemma using the pause." },
+        { "id": "activity", "goal": "Ask the student to try the pause on a small choice." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Wise pause is...", "choices": ["Breathe, ask, decide", "Ignore", "Run"], "answer": 0 },
+            { "q": "Best follow-up?", "choices": ["Reflect after", "Forget it", "Boast"], "answer": 0 },
+            { "q": "Wise mostly means...", "choices": ["Kind and careful", "Fast and loud", "Random"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap pause, then bloom." }
+      ]
+    },
+    {
+      "id": "cherry-01-kind-questions",
+      "title": "Asking Kind Questions",
+      "characterKey": "cherry",
+      "level": "intro",
+      "tags": ["kindness", "prompts"],
+      "estMinutes": 16,
+      "freePreview": true,
+      "summary": "Kind questions invite kind answers. Try a few with me.",
+      "objectives": [
+        "Ask a kind question",
+        "Spot an unkind question",
+        "Rephrase to be kind"
+      ],
+      "backgroundPrompt": "blossoming garden with a friendly cartoon cherry tree",
+      "beats": [
+        { "id": "intro", "goal": "Greet brightly and pitch kindness as a superpower." },
+        { "id": "explain", "goal": "Explain kindness as caring about words." },
+        { "id": "demo", "goal": "Compare can you fix this junk vs could you help me improve this." },
+        { "id": "activity", "goal": "Ask the student to rephrase one sentence kindly." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Kind questions tend to...", "choices": ["Get kind answers", "Confuse AI", "Get bigger fonts"], "answer": 0 },
+            { "q": "Kindness shows in...", "choices": ["Words", "Wi-fi", "Volume"], "answer": 0 },
+            { "q": "Rephrase means...", "choices": ["Say it kinder", "Yell again", "Skip"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap kind grows kind." }
+      ]
+    },
+    {
+      "id": "cherry-02-bright-ideas",
+      "title": "Brainstorming Bright Ideas",
+      "characterKey": "cherry",
+      "level": "core",
+      "tags": ["creativity"],
+      "estMinutes": 17,
+      "freePreview": false,
+      "summary": "AI is great for brainstorming many ideas fast. You pick the best.",
+      "objectives": [
+        "Ask for 5 ideas",
+        "Pick a favorite",
+        "Improve it once"
+      ],
+      "backgroundPrompt": "garden with cartoon lightbulbs blooming on bushes",
+      "beats": [
+        { "id": "intro", "goal": "Greet and tease idea showers." },
+        { "id": "explain", "goal": "Explain that quantity sparks quality." },
+        { "id": "demo", "goal": "Ask AI for 5 birthday card ideas and pick one." },
+        { "id": "activity", "goal": "Ask the student to brainstorm 5 ideas for a fun weekend." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Brainstorm goal?", "choices": ["Many ideas", "One only", "Zero"], "answer": 0 },
+            { "q": "Then?", "choices": ["Pick a favorite", "Use all", "Throw all"], "answer": 0 },
+            { "q": "Improve means...", "choices": ["Make it better once", "Erase it", "Forget"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap many ideas, brightest you." }
+      ]
+    },
+    {
+      "id": "cherry-03-check-twice",
+      "title": "Check What AI Says",
+      "characterKey": "cherry",
+      "level": "core",
+      "tags": ["trust"],
+      "estMinutes": 16,
+      "freePreview": false,
+      "summary": "If something feels off, check before you share.",
+      "objectives": [
+        "Notice the off feeling",
+        "Find a second source",
+        "Ask a kind grown-up"
+      ],
+      "backgroundPrompt": "garden with a magnifying glass and a heart",
+      "beats": [
+        { "id": "intro", "goal": "Greet and intro the gut-check." },
+        { "id": "explain", "goal": "Explain when something feels weird, slow down." },
+        { "id": "demo", "goal": "Walk through a simple example of checking with a parent." },
+        { "id": "activity", "goal": "Ask the student to think of a kind adult they could ask." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "If it feels off?", "choices": ["Check it", "Share fast", "Ignore"], "answer": 0 },
+            { "q": "Second source means...", "choices": ["Another trusted source", "Same AI again", "A meme"], "answer": 0 },
+            { "q": "Best helper?", "choices": ["A kind adult", "A stranger", "Nobody"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap kind kids check twice." }
+      ]
+    },
+    {
+      "id": "cherry-04-encourage-others",
+      "title": "Encouraging Friends With AI",
+      "characterKey": "cherry",
+      "level": "core",
+      "tags": ["kindness"],
+      "estMinutes": 16,
+      "freePreview": false,
+      "summary": "Use AI to write a sweet note, share a tip, or cheer someone on.",
+      "objectives": [
+        "Write one kind note",
+        "Personalize it with details",
+        "Send it the right way"
+      ],
+      "backgroundPrompt": "garden with a mailbox shaped like a heart",
+      "beats": [
+        { "id": "intro", "goal": "Greet and pitch kindness power-ups." },
+        { "id": "explain", "goal": "Explain personalization keeps it real." },
+        { "id": "demo", "goal": "Co-write a thank-you to a teacher." },
+        { "id": "activity", "goal": "Ask the student who they could thank this week." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Personal means...", "choices": ["Specific to them", "Generic", "Random"], "answer": 0 },
+            { "q": "Best send?", "choices": ["With your own voice", "Auto-blast", "Hide it"], "answer": 0 },
+            { "q": "Why bother?", "choices": ["Kindness lifts hearts", "Fame", "Speed"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap small notes, big smiles." }
+      ]
+    },
+    {
+      "id": "cherry-05-mistakes-okay",
+      "title": "Mistakes Are Okay",
+      "characterKey": "cherry",
+      "level": "core",
+      "tags": ["growth"],
+      "estMinutes": 15,
+      "freePreview": false,
+      "summary": "Mistakes are how we learn, with or without AI.",
+      "objectives": [
+        "Name one recent mistake",
+        "Tell what you learned",
+        "Plan a next try"
+      ],
+      "backgroundPrompt": "garden with a stepping-stone path",
+      "beats": [
+        { "id": "intro", "goal": "Greet softly and welcome mistakes." },
+        { "id": "explain", "goal": "Explain growth mindset in 3 lines." },
+        { "id": "demo", "goal": "Share a kid-friendly mistake and what was learned." },
+        { "id": "activity", "goal": "Ask the student about a small mistake and a lesson." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Mistakes are...", "choices": ["Lessons", "End of world", "Forbidden"], "answer": 0 },
+            { "q": "Growth means...", "choices": ["You can improve", "You are stuck", "Magic"], "answer": 0 },
+            { "q": "Plan a...", "choices": ["Next try", "Sad day", "Quiet break only"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap brave kids learn brave things." }
+      ]
+    },
+    {
+      "id": "cherry-06-celebrate-learning",
+      "title": "Celebrate What You Learn",
+      "characterKey": "cherry",
+      "level": "core",
+      "tags": ["growth", "kindness"],
+      "estMinutes": 15,
+      "freePreview": false,
+      "summary": "When you learn something, celebrate it. It tells your brain to keep going.",
+      "objectives": [
+        "Pick a tiny celebration",
+        "Share with one person",
+        "Plan tomorrow's spark"
+      ],
+      "backgroundPrompt": "garden with confetti and balloons",
+      "beats": [
+        { "id": "intro", "goal": "Greet and toss imaginary confetti." },
+        { "id": "explain", "goal": "Explain that celebration cements learning." },
+        { "id": "demo", "goal": "Show a tiny celebration: high-five, sticker, or note." },
+        { "id": "activity", "goal": "Ask the student how they will celebrate today's lesson." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Celebrate why?", "choices": ["Helps memory and joy", "Wastes time", "Looks silly"], "answer": 0 },
+            { "q": "Best size?", "choices": ["Tiny and quick", "Huge always", "Hidden"], "answer": 0 },
+            { "q": "Plan ahead?", "choices": ["Tomorrow's spark", "Tomorrow's nothing", "Yesterday only"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap your learning, your party." }
+      ]
+    },
+    {
+      "id": "capstone-01-build-your-helper",
+      "title": "Capstone: Design Your Own AI Helper",
+      "characterKey": "pixel",
+      "level": "capstone",
+      "tags": ["capstone", "design"],
+      "estMinutes": 20,
+      "freePreview": false,
+      "summary": "Use everything you learned to design your own AI helper for one job.",
+      "objectives": [
+        "Pick one helpful job",
+        "Write the helper's role and rules",
+        "Test it with a sample prompt"
+      ],
+      "backgroundPrompt": "design studio with sketches and sticky notes",
+      "beats": [
+        { "id": "intro", "goal": "Greet and pitch the design quest." },
+        { "id": "explain", "goal": "Explain a helper has a job, a rule list, and a tone." },
+        { "id": "demo", "goal": "Design a homework reading buddy out loud." },
+        { "id": "activity", "goal": "Ask the student to design their own helper with you." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Helper needs...", "choices": ["Job, rules, tone", "Only a name", "Only a logo"], "answer": 0 },
+            { "q": "Best test?", "choices": ["Try a sample prompt", "Skip testing", "Shout"], "answer": 0 },
+            { "q": "Final tweak?", "choices": ["Edit rules to be safer", "Remove all rules", "Hide it"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap you are a designer now." }
+      ]
+    },
+    {
+      "id": "capstone-02-show-and-tell",
+      "title": "Capstone: AI Show & Tell",
+      "characterKey": "cherry",
+      "level": "capstone",
+      "tags": ["capstone", "share"],
+      "estMinutes": 20,
+      "freePreview": false,
+      "summary": "Pick one favorite thing you made with AI and share it with kindness and credit.",
+      "objectives": [
+        "Pick one project",
+        "Add an honesty + credit note",
+        "Practice a 30-second share"
+      ],
+      "backgroundPrompt": "garden with a tiny stage and friendly audience",
+      "beats": [
+        { "id": "intro", "goal": "Greet and welcome to show and tell." },
+        { "id": "explain", "goal": "Explain a great share: hook, story, credit." },
+        { "id": "demo", "goal": "Show a 30-second sample with a credit line." },
+        { "id": "activity", "goal": "Ask the student to plan their own show-and-tell." },
+        {
+          "id": "quiz",
+          "goal": "3 checks.",
+          "questions": [
+            { "q": "Great share has...", "choices": ["Hook, story, credit", "Only loud noises", "Hidden info"], "answer": 0 },
+            { "q": "Credit line says...", "choices": ["What AI helped with", "Nothing", "Only your name"], "answer": 0 },
+            { "q": "Practice helps you...", "choices": ["Feel ready", "Forget", "Quit"], "answer": 0 }
+          ]
+        },
+        { "id": "recap", "goal": "Recap proud, honest, kind." }
+      ]
+    }
+  ]
+}

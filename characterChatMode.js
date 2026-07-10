@@ -222,6 +222,9 @@
   }
 
   function apiRoot() {
+    if (window.QanvazStoryApi?.resolveStoryApiRoot) {
+      return window.QanvazStoryApi.resolveStoryApiRoot();
+    }
     let raw = (storyApiBase?.value || "http://localhost:3847").trim();
     if (!raw) raw = "http://localhost:3847";
     if (!/^https?:\/\//i.test(raw)) raw = `http://${raw}`;
@@ -248,8 +251,13 @@
     }));
   }
 
+  function apiFetch(url, options = {}) {
+    const fetcher = bridge.fetchWithAuth || fetch;
+    return fetcher(url, options);
+  }
+
   async function postJson(path, body) {
-    const r = await fetch(apiUrl(path), {
+    const r = await apiFetch(apiUrl(path), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body)
@@ -266,7 +274,7 @@
   }
 
   async function getJson(path) {
-    const r = await fetch(apiUrl(path));
+    const r = await apiFetch(apiUrl(path));
     const text = await r.text();
     let data;
     try {
@@ -279,7 +287,7 @@
   }
 
   async function deleteJson(path) {
-    const r = await fetch(apiUrl(path), { method: "DELETE" });
+    const r = await apiFetch(apiUrl(path), { method: "DELETE" });
     const text = await r.text();
     let data;
     try {
@@ -340,7 +348,7 @@
   }
 
   async function fetchTts(text, voice) {
-    const r = await fetch(apiUrl("/api/tts"), {
+    const r = await apiFetch(apiUrl("/api/tts"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text, voice })

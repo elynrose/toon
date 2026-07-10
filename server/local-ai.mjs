@@ -15,6 +15,7 @@ import os from "node:os";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import ffmpegPath from "ffmpeg-static";
+import { assertSafePublicDownloadUrl } from "./lib/download-url.mjs";
 
 const execFileAsync = promisify(execFile);
 
@@ -389,9 +390,9 @@ export async function downloadGgufFromUrl(opts) {
   const { Readable } = await import("node:stream");
   const crypto = await import("node:crypto");
 
-  const url = String(opts.url || "").trim();
+  const url = await assertSafePublicDownloadUrl(String(opts.url || "").trim());
   const dest = path.resolve(String(opts.destAbsolutePath || "").trim());
-  if (!url || !/^https?:\/\//i.test(url)) {
+  if (!url) {
     throw new Error("Invalid download URL.");
   }
   if (!dest) throw new Error("Missing destination path.");

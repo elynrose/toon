@@ -1,0 +1,37 @@
+---
+description: Rebuild dist-deploy after app changes so upload bundles stay current
+alwaysApply: true
+---
+
+# Keep dist-deploy in sync
+
+When you change the app (frontend, backend, auth, styles, packaging scripts, or deploy-related config), **also refresh the deploy bundle** before finishing the task.
+
+## Required step
+
+Run from the repo root:
+
+```bash
+npm run package:deploy
+```
+
+This rebuilds `www/`, `api/`, and updates:
+
+- `dist-deploy/ai-playground/web/`
+- `dist-deploy/ai-playground/api/`
+- `dist-deploy/ai-playground-deploy.zip`
+
+## When to run it
+
+Run after changes that would affect a server upload, including:
+
+- `app.html`, `*.js`, `style.css`, `auth-gate.js`, `server/**`
+- New features, bug fixes, branding, or API routes
+
+Skip only for pure docs, comments, or local-only dev config the user did not ask to ship.
+
+## Verify
+
+Grep or spot-check `dist-deploy/ai-playground/` for the change (e.g. new button IDs, API routes, strings).
+
+Tell the user the deploy paths are updated when relevant.

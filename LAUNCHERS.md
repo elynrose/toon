@@ -17,7 +17,7 @@
 
 ## Full offline AI (desktop story server)
 
-The Node `story-server` can run **without OpenAI** for story, character chat, tutor (voice question), and TTS:
+See **[docs/OFFLINE-SETUP.md](docs/OFFLINE-SETUP.md)** for complete instructions. Summary:
 
 1. Install **[Ollama](https://ollama.com/)** and pull a small Gemma model, e.g. `ollama pull gemma2:2b` (use a larger tag such as `gemma3:4b` if your Ollama build offers it and your machine can handle it).
 2. Open **Settings** (or `settings.html`), set **AI mode** to **Offline**, confirm **Ollama URL** (default `http://127.0.0.1:11434`) and **model name**, then save.

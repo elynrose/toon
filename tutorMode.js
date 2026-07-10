@@ -62,6 +62,9 @@
   }
 
   function apiRoot() {
+    if (window.QanvazStoryApi?.resolveStoryApiRoot) {
+      return window.QanvazStoryApi.resolveStoryApiRoot();
+    }
     let raw = (storyApiBase?.value || "http://localhost:3847").trim();
     if (!raw) raw = "http://localhost:3847";
     if (!/^https?:\/\//i.test(raw)) raw = `http://${raw}`;
@@ -119,7 +122,8 @@
   }
 
   async function postTutorTurn(body) {
-    const r = await fetch(apiUrl("/api/tutor-turn"), {
+    const fetcher = bridge.fetchWithAuth || fetch;
+    const r = await fetcher(apiUrl("/api/tutor-turn"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body)
@@ -139,7 +143,8 @@
   }
 
   async function fetchTtsMp3(text, voice) {
-    const r = await fetch(apiUrl("/api/tts"), {
+    const fetcher = bridge.fetchWithAuth || fetch;
+    const r = await fetcher(apiUrl("/api/tts"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text, voice })
@@ -269,20 +274,25 @@
         return;
       }
 
-      bridge.ensureAnalyserOnly();
-      bridge.startLipSyncLoop();
-      await bridge.resumeAudioContext();
-      bridge.setActiveCharacter(characterEl);
-      bridge.setTalkingCharacter(characterEl);
-      bridge.setFacing(characterEl, bridge.DIRECTION.CENTER);
-      bridge.setStatus(`${name} is answering`, reply.slice(0, 180));
+      bridge.setChatExclusiveSpeaker(characterEl);
+      try {
+        bridge.ensureAnalyserOnly();
+        bridge.startLipSyncLoop();
+        await bridge.resumeAudioContext();
+        bridge.setActiveCharacter(characterEl);
+        bridge.setTalkingCharacter(characterEl);
+        bridge.setFacing(characterEl, bridge.DIRECTION.CENTER);
+        bridge.setStatus(`${name} is answering`, reply.slice(0, 180));
 
-      const voice = VOICE_BY_KEY[characterEl.dataset.key] || "nova";
-      const mp3 = await fetchTtsMp3(reply, voice);
-      await bridge.playTtsBuffer(mp3);
+        const voice = VOICE_BY_KEY[characterEl.dataset.key] || "nova";
+        const mp3 = await fetchTtsMp3(reply, voice);
+        await bridge.playTtsBuffer(mp3);
 
-      if (transcript) setNote(`${name}: done`, `You said: "${transcript}"`);
-      else setNote(`${name}: done`, "Click a character to ask another question.");
+        if (transcript) setNote(`${name}: done`, `You said: "${transcript}"`);
+        else setNote(`${name}: done`, "Click a character to ask another question.");
+      } finally {
+        bridge.setChatExclusiveSpeaker(null);
+      }
     } catch (error) {
       setNote("Ask failed", error.message || String(error));
     } finally {

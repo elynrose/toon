@@ -1,9 +1,20 @@
 {
   "name": "toon",
   "version": "1.0.0",
-  "description": "AI Playground — live lipsync characters and scene tools",
+  "description": "AI Playground - live lip-sync characters and scene tools",
   "author": "AI Playground",
-  "private": true,
+  "license": "MIT",
+  "keywords": [
+    "ai",
+    "education",
+    "electron",
+    "lipsync",
+    "storytelling",
+    "offline-ai"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
   "type": "module",
   "main": "electron/main.mjs",
   "scripts": {
@@ -24,17 +35,24 @@
     "clean:www": "node scripts/clean-www.mjs",
     "clean:workspace": "npm run clean:dist && npm run clean:www",
     "build:mac": "node scripts/electron-builder-run.mjs --mac",
+    "prebuild": "node scripts/prebuild-check.mjs",
+    "prebuild:check": "node scripts/prebuild-check.mjs",
     "mobile:prepare": "node scripts/prepare-www.mjs",
+    "build:web": "cross-env WEB_PACKAGE=1 node scripts/prepare-www.mjs",
+    "build:api": "node scripts/prepare-api.mjs",
+    "package:web": "npm run build:web && node scripts/package-web.mjs",
+    "package:api": "npm run build:api && node scripts/package-api.mjs",
+    "package:deploy": "node scripts/package-deploy.mjs",
     "mobile:sync": "npm run mobile:prepare && npx cap sync",
     "mobile:ios:add": "npx cap add ios",
     "mobile:ios:open": "npx cap open ios",
-    "test": "node --test --test-concurrency=1 server/lib/offline-env.test.mjs server/lib/url-normalize.test.mjs test/smoke-story-server.test.mjs",
+    "test": "node --test --test-concurrency=1 server/lib/offline-env.test.mjs server/lib/url-normalize.test.mjs test/smoke-story-server.test.mjs test/auth-guard.test.mjs test/download-url.test.mjs",
     "extract:app-stage": "node scripts/extract-app-stage.mjs",
     "patch:app-html-stage": "node scripts/patch-app-html-stage.mjs"
   },
   "build": {
     "appId": "com.aiplayground.desktop",
-    "productName": "AI Playground",
+    "productName": "Qanvaz",
     "npmRebuild": false,
     "directories": {
       "output": "dist-app"
@@ -54,6 +72,9 @@
       "props/**/*",
       "js/**/*",
       "data/**/*",
+      "!data/**/*.sqlite",
+      "!data/hf-cache/**",
+      "!data/**/*.gguf",
       "!**/*firebase-adminsdk*.json",
       "!**/*Firebase-Adminsdk*.json",
       "!**/*service-account*.json",
@@ -62,7 +83,16 @@
       "!*.pem",
       "!*.p12"
     ],
-    "asar": false,
+    "asar": true,
+    "asarUnpack": [
+      "**/*.node",
+      "**/node_modules/sqlite3/**",
+      "**/node_modules/node-llama-cpp/**",
+      "**/node_modules/ffmpeg-static/**",
+      "**/node_modules/onnxruntime-node/**",
+      "**/node_modules/@huggingface/transformers/**",
+      "**/node_modules/kokoro-js/**"
+    ],
     "win": {
       "signAndEditExecutable": false,
       "target": [

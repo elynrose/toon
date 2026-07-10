@@ -13,7 +13,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 if (process.platform === "win32") {
   spawnSync("taskkill", ["/F", "/IM", "electron.exe", "/T"], { stdio: "ignore" });
-  spawnSync("taskkill", ["/F", "/IM", "AI Playground.exe", "/T"], { stdio: "ignore" });
+  spawnSync("taskkill", ["/F", "/IM", "Qanvaz.exe", "/T"], { stdio: "ignore" });
 }
 
 const EXACT_NAMES = new Set([
@@ -66,7 +66,7 @@ for (const full of dirsToClean()) {
     removed++;
     console.log("removed", full.slice(root.length + 1));
   } catch {
-    console.warn("partial:", full.slice(root.length + 1), "(close AI Playground / Explorer, or delete the folder manually)");
+    console.warn("partial:", full.slice(root.length + 1), "(close Qanvaz / Explorer, or delete the folder manually)");
   }
 }
 

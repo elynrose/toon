@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Lessons — Qanvaz</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="lessons-page">
+<script src="js/story-api-root.js"></script>
+<script src="js/web-config-bootstrap.js"></script>
+<script type="module" src="auth-gate.js"></script>
+
+<div class="topbar gallery-topbar lessons-topbar">
+  <a class="secondary-btn gallery-topbar-link" href="app.html">Back to stage</a>
+  <div class="status gallery-topbar-title">
+    <strong>AI Lessons</strong>
+    <span class="gallery-subtitle">
+      Pick a course — your teacher explains AI step by step in about 15 to 20 minutes.
+    </span>
+  </div>
+  <button id="kidsTipsBtn" class="secondary-btn kids-tips-btn" type="button" title="Show tips for lessons">Tips</button>
+  <button id="buyAccessBtn" class="secondary-btn buy-access-btn" type="button" hidden>
+    Buy Pro $29.99
+  </button>
+  <button
+    id="firebaseSignOutBtn"
+    class="secondary-btn app-logout-btn"
+    type="button"
+    hidden
+    aria-label="Log out of Qanvaz"
+  >
+    Log out
+  </button>
+</div>
+
+<input type="hidden" id="storyApiBase" value="" />
+
+<main class="lessons-shell">
+
+  <section id="lessonsCatalogView" class="lessons-view" aria-label="Course catalog">
+    <header class="lessons-catalog-header">
+      <div>
+        <h2 class="lessons-catalog-title">Choose a course</h2>
+        <p class="lessons-catalog-sub">
+          Free preview courses are open to everyone. The rest unlock with Pro.
+        </p>
+        <p class="kids-panel-tip kids-panel-tip--lessons">📚 Tap a course card to start. Your teacher will talk you through each part — tap Next when you are ready!</p>
+      </div>
+      <div class="lessons-catalog-tools">
+        <label class="lessons-filter-label" for="lessonsCharacterFilter">Teacher</label>
+        <select id="lessonsCharacterFilter" class="lessons-filter-select">
+          <option value="">All teachers</option>
+          <option value="milo">Milo</option>
+          <option value="girl">Lily</option>
+          <option value="luna">Luna</option>
+          <option value="pixel">Pixel</option>
+          <option value="dog">Dog</option>
+          <option value="nori">Nori</option>
+          <option value="oldman">Charles</option>
+          <option value="cherry">Cherry</option>
+        </select>
+        <label class="lessons-filter-label" for="lessonsLevelFilter">Level</label>
+        <select id="lessonsLevelFilter" class="lessons-filter-select">
+          <option value="">All levels</option>
+          <option value="intro">Intro</option>
+          <option value="core">Core</option>
+          <option value="capstone">Capstone</option>
+        </select>
+      </div>
+    </header>
+    <p id="lessonsLoadNote" class="lessons-load-note subtle" hidden>Loading lessons...</p>
+    <div id="lessonsEmpty" class="lessons-empty" hidden>
+      No lessons yet. Ask a grown-up to check that the app is connected, then try again.
+    </div>
+    <div id="lessonsCatalogGrid" class="course-grid" aria-label="Available lessons"></div>
+  </section>
+
+  <section id="lessonsRunnerView" class="lessons-view lesson-runner" aria-label="Lesson runner" hidden>
+    <header class="lesson-runner-head">
+      <button type="button" id="lessonBackBtn" class="secondary-btn lesson-back-btn">Back to catalog</button>
+      <div class="lesson-runner-title">
+        <strong id="lessonRunnerTitle">Lesson</strong>
+        <span id="lessonRunnerCharacter" class="lesson-runner-character"></span>
+      </div>
+      <div class="lesson-progress" aria-label="Lesson progress">
+        <div class="lesson-progress-track"><div id="lessonProgressBar" class="lesson-progress-bar"></div></div>
+        <span id="lessonProgressLabel" class="lesson-progress-label">Beat 0 of 0</span>
+      </div>
+    </header>
+
+    <div class="lesson-runner-stage lesson-mini-stage" id="lessonRunnerStage">
+      <div class="lesson-recording-stub" id="lessonRecordingStub">
+        <div class="background-image-layer empty" id="lessonBackgroundImageLayer"></div>
+        <div class="lesson-runner-bubble" id="lessonRunnerBubble" aria-live="polite"></div>
+      </div>
+      <div
+        class="character active on-stage lesson-puppet"
+        id="lessonPuppetCharacter"
+        data-name="Milo"
+        data-key="milo"
+      >
+        <div class="sprite-wrap"><img class="sprite" alt="" /></div>
+      </div>
+    </div>
+
+    <details class="lesson-screen-settings" id="lessonScreenSettings">
+      <summary class="lesson-screen-settings__summary">Character &amp; background</summary>
+      <div class="lesson-screen-settings__body">
+        <div class="lesson-screen-settings__field">
+          <label class="lesson-screen-settings__label" for="lessonSettingsCharacter">Teacher on screen</label>
+          <select id="lessonSettingsCharacter" class="lesson-settings-select" autocomplete="off"></select>
+          <p class="lesson-screen-settings__hint">Also used for the narration voice.</p>
+        </div>
+        <div class="lesson-screen-settings__field">
+          <label class="lesson-screen-settings__label" for="lessonSettingsBgMode">Background</label>
+          <select id="lessonSettingsBgMode" class="lesson-settings-select" autocomplete="off">
+            <option value="auto">Match lesson theme (auto)</option>
+            <option value="default">Classic stage photo</option>
+            <option value="custom">Pick from library…</option>
+          </select>
+          <select
+            id="lessonSettingsBgPick"
+            class="lesson-settings-select lesson-settings-select--nested"
+            hidden
+            aria-label="Library background"
+            autocomplete="off"
+          ></select>
+        </div>
+        <div class="lesson-screen-settings__field lesson-screen-settings__field--full">
+          <label class="lesson-screen-settings__label" for="lessonSettingsPuppetScale">Character size</label>
+          <input
+            id="lessonSettingsPuppetScale"
+            class="lesson-puppet-scale-range"
+            type="range"
+            min="50"
+            max="180"
+            step="5"
+            value="100"
+            aria-valuemin="50"
+            aria-valuemax="180"
+          />
+          <div class="lesson-puppet-scale-row">
+            <button type="button" id="lessonPuppetLayoutReset" class="lesson-puppet-reset-btn" title="Center and default size">
+              Reset position &amp; size
+            </button>
+          </div>
+          <p class="lesson-screen-settings__hint">Drag the teacher on the stage preview to move them.</p>
+        </div>
+      </div>
+    </details>
+
+    <div class="lesson-runner-controls">
+      <p class="kids-panel-tip kids-panel-tip--lessons-runner" id="lessonRunnerTip">▶️ Listen to your teacher, then tap Next. Answer quiz questions when they pop up. No sound? Tap Play voice.</p>
+      <div id="lessonQuizPanel" class="lesson-quiz" hidden>
+        <div id="lessonQuizQuestion" class="lesson-quiz-question"></div>
+        <div id="lessonQuizChoices" class="lesson-quiz-choices"></div>
+        <div id="lessonQuizFeedback" class="lesson-quiz-feedback" aria-live="polite" aria-hidden="true"></div>
+      </div>
+
+      <div id="lessonChatLog" class="lesson-chat-log" role="log" aria-label="Lesson transcript"></div>
+
+      <div class="lesson-composer" id="lessonComposer">
+        <textarea
+          id="lessonReplyInput"
+          rows="2"
+          placeholder="Type your answer here (or tap Next to keep going)"
+        ></textarea>
+        <div class="control-row">
+          <button id="lessonReplyBtn" type="button" class="secondary">Send reply</button>
+          <button id="lessonNextBtn" type="button">Next</button>
+          <button id="lessonReplayBtn" type="button" class="secondary" title="Play narration (needed if the browser blocked auto-play)">Play voice</button>
+        </div>
+        <div class="note" id="lessonStatus"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="lessonsCompleteView" class="lessons-view lesson-complete" aria-label="Lesson complete" hidden>
+    <h2 id="lessonCompleteTitle">Lesson complete</h2>
+    <p id="lessonCompleteSummary" class="lessons-catalog-sub"></p>
+    <div id="lessonCompleteScore" class="lesson-complete-score"></div>
+    <div class="control-row lesson-complete-actions">
+      <button type="button" id="lessonCompleteBackBtn">Back to catalog</button>
+    </div>
+  </section>
+</main>
+
+<script src="characters.js"></script>
+<script src="js/lesson-puppet-stage.js"></script>
+<script src="js/lessons.js"></script>
+<script src="js/kids-onboarding.js"></script>
+</body>
+</html>

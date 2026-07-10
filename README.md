@@ -1,60 +1,102 @@
-# AI Playground (toon)
+# Qanvaz
 
-Desktop and web UI for live lip-sync characters, scene tools, AI story, chat, and optional **fully offline** AI (Whisper, Kokoro, Ollama or embedded GGUF). Uses a local **story server** (Node), **SQLite** for settings, **Firebase** for sign-in, and **Stripe** for Pro entitlements (Firestore).
+Qanvaz is an AI-powered creative learning playground — live lip-sync characters, scene building, AI story/chat modes, lessons, and optional **fully offline AI**. It runs a local Node story server, stores settings in SQLite, and optionally supports Firebase sign-in and Stripe Pro.
 
-## Quick start (desktop)
+**Docs:** [Deploy to a server](docs/DEPLOY.md) · [Offline setup (no OpenAI)](docs/OFFLINE-SETUP.md) · [Production checklist](docs/PRODUCTION.md)
+
+## Features
+
+- Live character stage with lip-sync sprites, backgrounds, and props.
+- Story, chat, tutor, gallery, settings, and lesson screens.
+- Local story server with OpenAI/OpenRouter cloud AI support.
+- Optional offline mode with Whisper/Kokoro/Ollama or embedded GGUF models.
+- Electron desktop packaging plus Capacitor iOS preparation.
+- Tests for server helpers and a `/health` smoke check.
+
+## Quick Start
 
 ```bash
 npm install
 npm start
 ```
 
-- **UI (Electron static server):** `http://127.0.0.1:3846` (default; override with `ELECTRON_UI_PORT`)
-- **Story API:** `http://127.0.0.1:3847` (default; override with `STORY_SERVER_PORT`)
+The Electron app starts the UI and embedded story server:
 
-The Electron app loads `login.html` first. Use **Settings** in the app for API keys, story server URL, and offline/online AI mode.
+| Service | Default URL | Override |
+| --- | --- | --- |
+| Electron UI | `http://127.0.0.1:3846` | `ELECTRON_UI_PORT` |
+| Story API | `http://127.0.0.1:3847` | `STORY_SERVER_PORT` |
 
-## Story server only
+The app loads `login.html` when login is enabled (`WEB_AUTH_MODE=required`). For self-hosted no-login deploys, set `WEB_AUTH_MODE=off` at build time — see [docs/DEPLOY.md](docs/DEPLOY.md).
+
+Use **Settings** for API keys, story server URL, and offline/online AI mode.
+
+## Run the Story Server Only
 
 ```bash
 npm run story-server
 ```
 
-Binds to **127.0.0.1** only. Health check: `GET /health`.
-
-## Environment
-
-Copy `firebase-config.example.js` to `firebase-config.js` and paste your Firebase web app keys from the Firebase Console. For the iOS/Capacitor bundle, also copy to `ios/App/App/public/firebase-config.js` when building mobile. The real `firebase-config.js` files are gitignored.
-
-Create a `.env` file in the project root (see keys below). Common variables:
-
-| Variable | Purpose |
-|----------|---------|
-| `OPENAI_API_KEY` | Cloud OpenAI (optional if using local/offline) |
-| `OPENROUTER_API_KEY` | OpenRouter (optional) |
-| `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | Billing (optional) |
-| `GOOGLE_APPLICATION_CREDENTIALS` | Path to Firebase **Admin** service account JSON (or `FIREBASE_ADMIN_SERVICE_ACCOUNT_JSON` one-liner) |
-| `OFFLINE_AI` / `offline_ai` / `LOCAL_AI_MODE` | If set to `on`, `local`, `1`, etc., forces **offline AI** and disables the Offline AI toggle until unset |
-
-Never commit `.env` or `*firebase-adminsdk*.json`. Electron packaging excludes common credential filenames (see `package.json` → `build.files`).
-
-## Offline AI & models
-
-- Toggle **Offline AI** in Settings (unless env forces offline).
-- Bundled / upgrade GGUF paths: see `data/models/README.md`.
-- Scripts: `npm run download-bundled-gguf`, `npm run download-upgrade-gguf`.
-
-## Mobile (Capacitor iOS)
-
-Capacitor **`@capacitor/core`**, **`cli`**, and **`ios`** are aligned on **major 8**.
+The server binds to `127.0.0.1` by default. Check it with:
 
 ```bash
-npm run mobile:prepare    # root → www → ios/App/App/public
-npm run mobile:sync       # prepare + cap sync
-npm run mobile:ios:open   # Xcode
+curl http://127.0.0.1:3847/health
 ```
 
-`prepare-www.mjs` copies root HTML/CSS/JS, asset dirs (`characters`, `backgrounds`, `props`, `data`, `js`), builds `www/index.html` from `app.html`, then mirrors **`www`** into the iOS **`public`** folder.
+## Configuration
+
+Copy the example files before running with real services:
+
+```bash
+cp .env.example .env
+cp firebase-config.example.js firebase-config.js
+```
+
+On Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+Copy-Item firebase-config.example.js firebase-config.js
+```
+
+Fill `firebase-config.js` with Firebase web app values from Firebase Console. For iOS/Capacitor builds, also copy it to `ios/App/App/public/firebase-config.js`.
+
+Common environment variables:
+
+| Variable | Purpose |
+| --- | --- |
+| `OPENAI_API_KEY` | Optional OpenAI API key for cloud AI. |
+| `OPENROUTER_API_KEY` | Optional OpenRouter key for cloud AI. |
+| `OPENROUTER_MODEL` | Optional OpenRouter model override. |
+| `STRIPE_SECRET_KEY` | Optional Stripe billing secret key. |
+| `STRIPE_WEBHOOK_SECRET` | Optional Stripe webhook signing secret. |
+| `STRIPE_PRICE_ID` | Optional Stripe price for checkout. |
+| `GOOGLE_APPLICATION_CREDENTIALS` | Path to a Firebase Admin service account JSON file. |
+| `FIREBASE_ADMIN_SERVICE_ACCOUNT_JSON` | Firebase Admin service account JSON as one line. |
+| `OFFLINE_AI` / `LOCAL_AI_MODE` | Force offline AI when set to values such as `on`, `local`, or `1`. |
+| `LOCAL_LLM_UPGRADE_URL` | Optional direct URL for downloading `data/models/upgrade.gguf`. |
+
+Never commit `.env`, `firebase-config.js`, service account JSON, Stripe keys, or model weights. The repo ignores those files and Electron packaging excludes common credential names.
+
+## Offline AI and Models
+
+Run story, chat, tutor, lessons, and speech **without OpenAI** using Whisper + Kokoro + Ollama (or embedded GGUF). See **[docs/OFFLINE-SETUP.md](docs/OFFLINE-SETUP.md)** for desktop and server setup.
+
+Embedded GGUF files are not committed. Place local model files in `data/models/`:
+
+| File | Purpose |
+| --- | --- |
+| `bundled.gguf` | Baseline model that can be shipped or copied manually. |
+| `upgrade.gguf` | Downloaded or manually installed upgraded model. |
+
+Download helpers:
+
+```bash
+npm run download-bundled-gguf
+npm run download-upgrade-gguf
+```
+
+See `data/models/README.md` for details. Only redistribute model weights when their license allows it.
 
 ## Tests
 
@@ -62,29 +104,100 @@ npm run mobile:ios:open   # Xcode
 npm test
 ```
 
-Runs unit tests for URL/offline helpers and a short **GET /health** smoke test (uses port **39875**).
+The test suite runs unit tests for URL/offline helpers and a short `GET /health` smoke test on port `39875`.
 
-## Maintenance scripts
+## Desktop Builds
+
+```bash
+npm run build
+npm run build:win
+npm run build:mac
+```
+
+For a clean release build:
+
+```bash
+npm run clean:workspace
+npm ci
+npm test
+npm run prebuild
+npm run build
+```
+
+See [docs/PRODUCTION.md](docs/PRODUCTION.md) for Firebase Admin, Stripe, code signing, and the full release checklist.
+
+Before publishing installers, inspect the build output and confirm it does not include `.env`, Firebase Admin JSON, private keys, SQLite databases, or local model weights.
+
+## Web server deploy (from GitHub)
+
+Build the upload bundle locally (not stored in git):
+
+```bash
+# No login, no firebase-config.js required
+export WEB_AUTH_MODE=off
+export AUTH_MODE=off
+export WEB_STORY_API_URL=https://yourdomain.com   # optional
+npm run package:deploy
+```
+
+Creates **`dist-deploy/ai-playground-deploy.zip`** with `web/`, `api/`, and `nginx.example.conf`.
+
+Full instructions: **[docs/DEPLOY.md](docs/DEPLOY.md)**  
+Offline on a VPS: **[docs/OFFLINE-SETUP.md](docs/OFFLINE-SETUP.md)**
+
+### Quick server checklist
+
+```bash
+cd /var/www/qanvaz/api
+cp .env.example .env
+# AUTH_MODE=off, ENTITLEMENTS_RELAXED=1, OPENAI_API_KEY=... (or OFFLINE_AI=on)
+npm ci --omit=dev
+npm start
+```
+
+Point nginx at `web/` and proxy `/api/` to `127.0.0.1:3847`. In app **Settings**, set Story API URL to your domain.
+
+### Legacy web packaging
+
+## Mobile (Capacitor iOS)
+
+Capacitor packages are aligned on major version 8.
+
+```bash
+npm run mobile:prepare
+npm run mobile:sync
+npm run mobile:ios:open
+```
+
+`mobile:prepare` copies root HTML/CSS/JS and asset directories into `www/`, builds `www/index.html` from `app.html`, then mirrors `www/` into the iOS public folder.
+
+## Maintenance Scripts
 
 | Script | Purpose |
-|--------|---------|
-| `npm run extract:app-stage` | Regenerate `js/app-stage.js` from inline `<script>` after `app.html` restore |
-| `npm run patch:app-html-stage` | Replace large inline script with `<script src="js/app-stage.js">` |
-| `npm run clean:dist` | Remove known `dist-*` build outputs |
-| `npm run purge:dist` | Aggressive purge (deletes `app.asar` first, then folders); use if `clean:dist` leaves stubs |
-| `npm run clean:www` | Delete generated `www/` (Capacitor input; run `mobile:prepare` to recreate) |
-| `npm run clean:workspace` | `clean:dist` + `clean:www` — shrinks the tree before a release or fresh clone worktree |
+| --- | --- |
+| `npm run extract:app-stage` | Regenerate `js/app-stage.js` from inline script after an `app.html` restore. |
+| `npm run patch:app-html-stage` | Replace the large inline script with `js/app-stage.js`. |
+| `npm run clean:dist` | Remove known desktop build outputs. |
+| `npm run purge:dist` | More aggressive build-output cleanup. |
+| `npm run clean:www` | Delete generated Capacitor `www/`. |
+| `npm run clean:workspace` | Run `clean:dist` and `clean:www`. |
 
-## Production release (desktop)
+## Project Layout
 
-1. **Close** any running **AI Playground** or **Electron** windows, and avoid leaving **File Explorer** focused inside `dist-*` or `node_modules\electron` (Windows locks `app.asar`). If `npm install` fails with **EBUSY** on `default_app.asar`, close **Cursor** briefly or run install/build from an external terminal, then retry.
-2. **Secrets:** Confirm `.env` and Firebase service-account JSON are **not** in the repo and are only on the build machine. Run `npm run build` and inspect the output under `dist-app` (or your chosen output dir) for unexpected `.json` key files.
-3. **Clean & verify:** `npm run clean:workspace` (optional), then `npm ci`, `npm test`, and `npm run build` (or `build:win` / `build:mac` as needed).
-4. **Health:** After install, story server should log `http://127.0.0.1:3847` and `GET /health` should return JSON.
+| Path | Purpose |
+| --- | --- |
+| `electron/main.mjs` | Electron entry point, local UI server, and story server bootstrapping. |
+| `server/story-server.mjs` | Story API and AI/billing endpoints. |
+| `server/local-ai.mjs` | Local LLM, ASR, TTS, and GGUF helpers. |
+| `app.html` / `js/app-stage.js` | Main UI shell and stage logic. |
+| `characters/`, `backgrounds/`, `props/` | Visual assets used by the stage. |
+| `data/lessons/` | Lesson curriculum data. |
+| `scripts/` | Build, mobile, cleanup, and model download helpers. |
 
-## Layout
+## Contributing
 
-- `electron/main.mjs` — Embedded UI port + story server.
-- `server/story-server.mjs` — HTTP API entry (uses `server/lib/*`, `server/auth/*`).
-- `server/local-ai.mjs` — Local LLM / ASR / TTS helpers.
-- `app.html` / `js/app-stage.js` — Main UI shell + stage logic.
+Contributions are welcome. Please read `CONTRIBUTING.md`, run `npm test`, and avoid committing generated builds, credentials, caches, or large local model files.
+
+## License
+
+MIT. See `LICENSE`.

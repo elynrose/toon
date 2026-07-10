@@ -37,6 +37,9 @@
   }
 
   function apiRoot() {
+    if (window.QanvazStoryApi?.resolveStoryApiRoot) {
+      return window.QanvazStoryApi.resolveStoryApiRoot();
+    }
     let raw = (storyApiBase?.value || "http://localhost:3847").trim();
     if (!raw) raw = "http://localhost:3847";
     if (!/^https?:\/\//i.test(raw)) raw = `http://${raw}`;

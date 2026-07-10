@@ -21,7 +21,8 @@ test("story server GET /health", { timeout: 120_000 }, async () => {
     });
     assert.equal(res.status, 200);
     const data = JSON.parse(res.text);
-    assert.ok(data && typeof data === "object");
+    assert.equal(data.ok, true);
+    assert.equal(data.service, "toon-story-server");
   } finally {
     await m.stopStoryHttpServer();
   }

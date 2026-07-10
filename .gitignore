@@ -1,8 +1,12 @@
 node_modules/
 backups/
 Backup.zip
+*.zip
 dist-win-out-*/
 dist-app/
+dist-web/
+dist-deploy/
+api/
 dist-build-win/
 dist-electron/
 dist-electron-out/
@@ -20,10 +24,17 @@ __pycache__/
 *.pyc
 .env
 .env.*
+!.env.example
 *firebase-adminsdk*.json
 *service-account*.json
 *.pem
 *.p12
-# Real Firebase web config — copy `firebase-config.example.js` to these paths locally.
+
+# Real Firebase web config - copy `firebase-config.example.js` to these paths locally.
 firebase-config.js
 ios/App/App/public/firebase-config.js
+
+# Local model weights and generated screenshots are intentionally not committed.
+*.gguf
+*.safetensors
+screen-check*.png
